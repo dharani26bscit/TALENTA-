@@ -15,7 +15,9 @@ import 'talent_profile_screen.dart';
 
 enum _ExploreMode { skills, mentors }
 
-enum _SkillSort { newest, topRated, mostLiked }
+enum _SkillSort { topRated, newest, mostLiked, aToZ }
+
+enum _MentorSort { mostFollowed, mostSkills, aToZ }
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -29,6 +31,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   TalentCategory _selectedCategory = TalentCategory.all;
   _ExploreMode _mode = _ExploreMode.skills;
   _SkillSort _sort = _SkillSort.topRated;
+  _MentorSort _mentorSort = _MentorSort.mostFollowed;
   bool _isGridView = true;
   String _query = '';
 
@@ -58,19 +61,53 @@ class _ExploreScreenState extends State<ExploreScreen> {
               .likesCountFor(b)
               .compareTo(controller.likesCountFor(a)),
         );
+      case _SkillSort.aToZ:
+        filtered.sort(
+          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+        );
     }
 
     return filtered;
   }
 
   List<StudentProfile> _filterMentors(TalentaController controller) {
-    return controller.students.where((student) {
+    final filtered = controller.students.where((student) {
       if (_selectedCategory != TalentCategory.all &&
           student.primaryCategory != _selectedCategory) {
         return false;
       }
       return controller.matchesMentorSearch(student, _query);
     }).toList();
+
+    switch (_mentorSort) {
+      case _MentorSort.mostFollowed:
+        filtered.sort(
+          (a, b) => controller
+              .followersCountFor(b)
+              .compareTo(controller.followersCountFor(a)),
+        );
+      case _MentorSort.mostSkills:
+        filtered.sort(
+          (a, b) => controller
+              .postsByAuthor(b.id)
+              .length
+              .compareTo(controller.postsByAuthor(a.id).length),
+        );
+      case _MentorSort.aToZ:
+        filtered.sort(
+          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+        );
+    }
+
+    return filtered;
+  }
+
+  void _clearFilters() {
+    _searchController.clear();
+    setState(() {
+      _query = '';
+      _selectedCategory = TalentCategory.all;
+    });
   }
 
   void _openSkillDetail(ShowcasePost post) {
@@ -223,6 +260,38 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     ),
                     SliverToBoxAdapter(
                       child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
+                        child: Row(
+                          children: [
+                            Text(
+                              'Filter by Category',
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const Spacer(),
+                            if (_selectedCategory != TalentCategory.all)
+                              TextButton(
+                                onPressed: () {
+                                  setState(
+                                    () =>
+                                        _selectedCategory = TalentCategory.all,
+                                  );
+                                },
+                                style: TextButton.styleFrom(
+                                  visualDensity: VisualDensity.compact,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                  ),
+                                ),
+                                child: const Text('Reset'),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SliverToBoxAdapter(
+                      child: Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: CategoryChipBar(
                           selected: _selectedCategory,
@@ -235,71 +304,99 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     if (_mode == _ExploreMode.skills) ...[
                       SliverToBoxAdapter(
                         child: Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                           child: Row(
                             children: [
+                              Icon(
+                                Icons.sort_rounded,
+                                size: 16,
+                                color: scheme.primary,
+                              ),
+                              const SizedBox(width: 6),
                               Text(
-                                '${skills.length} ${skills.length == 1 ? 'skill' : 'skills'}',
+                                'Sort By',
                                 style: theme.textTheme.labelLarge?.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                               const Spacer(),
-                              PopupMenuButton<_SkillSort>(
-                                tooltip: 'Sort skills',
-                                initialValue: _sort,
-                                onSelected: (value) =>
-                                    setState(() => _sort = value),
-                                itemBuilder: (_) => const [
-                                  PopupMenuItem(
-                                    value: _SkillSort.topRated,
-                                    child: Text('Top Rated'),
+                              if (_query.isNotEmpty ||
+                                  _selectedCategory != TalentCategory.all)
+                                TextButton(
+                                  onPressed: _clearFilters,
+                                  style: TextButton.styleFrom(
+                                    visualDensity: VisualDensity.compact,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
                                   ),
-                                  PopupMenuItem(
-                                    value: _SkillSort.newest,
-                                    child: Text('Newest'),
-                                  ),
-                                  PopupMenuItem(
-                                    value: _SkillSort.mostLiked,
-                                    child: Text('Most Liked'),
-                                  ),
-                                ],
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: scheme.surfaceContainerHighest
-                                        .withValues(alpha: 0.45),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        Icons.sort_rounded,
-                                        size: 16,
-                                        color: scheme.primary,
-                                      ),
-                                      const SizedBox(width: 5),
-                                      Text(
-                                        switch (_sort) {
-                                          _SkillSort.topRated => 'Top Rated',
-                                          _SkillSort.newest => 'Newest',
-                                          _SkillSort.mostLiked => 'Most Liked',
-                                        },
-                                        style: theme.textTheme.labelMedium
-                                            ?.copyWith(
-                                              color: scheme.primary,
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                      ),
-                                    ],
+                                  child: const Text('Clear all'),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: SizedBox(
+                            height: 40,
+                            child: ListView(
+                              scrollDirection: Axis.horizontal,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              children: [
+                                _SortChip(
+                                  label: 'Top Rated',
+                                  icon: Icons.star_rounded,
+                                  selected: _sort == _SkillSort.topRated,
+                                  onTap: () => setState(
+                                    () => _sort = _SkillSort.topRated,
                                   ),
                                 ),
-                              ),
-                            ],
+                                const SizedBox(width: 8),
+                                _SortChip(
+                                  label: 'Newest',
+                                  icon: Icons.schedule_rounded,
+                                  selected: _sort == _SkillSort.newest,
+                                  onTap: () => setState(
+                                    () => _sort = _SkillSort.newest,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                _SortChip(
+                                  label: 'Most Liked',
+                                  icon: Icons.favorite_rounded,
+                                  selected: _sort == _SkillSort.mostLiked,
+                                  onTap: () => setState(
+                                    () => _sort = _SkillSort.mostLiked,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                _SortChip(
+                                  label: 'A–Z',
+                                  icon: Icons.sort_by_alpha_rounded,
+                                  selected: _sort == _SkillSort.aToZ,
+                                  onTap: () =>
+                                      setState(() => _sort = _SkillSort.aToZ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                          child: Text(
+                            _selectedCategory == TalentCategory.all
+                                ? 'Showing ${skills.length} ${skills.length == 1 ? 'skill' : 'skills'}'
+                                : 'Showing ${skills.length} ${skills.length == 1 ? 'skill' : 'skills'} in ${_selectedCategory.label}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
@@ -376,42 +473,123 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             },
                           ),
                         ),
-                    ] else if (mentors.isEmpty)
-                      const SliverToBoxAdapter(
-                        child: EmptyStateView(
-                          icon: Icons.people_outline_rounded,
-                          title: 'No matching mentors',
-                          message:
-                              'Try a broader skill keyword or switch back to All.',
-                        ),
-                      )
-                    else
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 112),
-                        sliver: SliverList.separated(
-                          itemCount: mentors.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: 12),
-                          itemBuilder: (context, index) {
-                            final student = mentors[index];
-                            return TalentCard(
-                              student: student,
-                              followersCount: controller.followersCountFor(
-                                student,
+                    ] else ...[
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.sort_rounded,
+                                size: 16,
+                                color: scheme.primary,
                               ),
-                              showcasesCount: controller
-                                  .postsByAuthor(student.id)
-                                  .length,
-                              isFollowing: controller.isStudentFollowed(
-                                student.id,
+                              const SizedBox(width: 6),
+                              Text(
+                                'Sort Mentors',
+                                style: theme.textTheme.labelLarge?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
-                              onTap: () => _openMentorProfile(student.id),
-                              onToggleFollow: () =>
-                                  controller.toggleFollow(student.id),
-                            );
-                          },
+                              const Spacer(),
+                              if (_query.isNotEmpty ||
+                                  _selectedCategory != TalentCategory.all)
+                                TextButton(
+                                  onPressed: _clearFilters,
+                                  style: TextButton.styleFrom(
+                                    visualDensity: VisualDensity.compact,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                    ),
+                                  ),
+                                  child: const Text('Clear all'),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: SizedBox(
+                            height: 40,
+                            child: ListView(
+                              scrollDirection: Axis.horizontal,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              children: [
+                                _SortChip(
+                                  label: 'Most Followed',
+                                  icon: Icons.trending_up_rounded,
+                                  selected:
+                                      _mentorSort == _MentorSort.mostFollowed,
+                                  onTap: () => setState(
+                                    () =>
+                                        _mentorSort = _MentorSort.mostFollowed,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                _SortChip(
+                                  label: 'Most Skills',
+                                  icon: Icons.auto_awesome_rounded,
+                                  selected:
+                                      _mentorSort == _MentorSort.mostSkills,
+                                  onTap: () => setState(
+                                    () => _mentorSort = _MentorSort.mostSkills,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                _SortChip(
+                                  label: 'A–Z',
+                                  icon: Icons.sort_by_alpha_rounded,
+                                  selected: _mentorSort == _MentorSort.aToZ,
+                                  onTap: () => setState(
+                                    () => _mentorSort = _MentorSort.aToZ,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (mentors.isEmpty)
+                        const SliverToBoxAdapter(
+                          child: EmptyStateView(
+                            icon: Icons.people_outline_rounded,
+                            title: 'No matching mentors',
+                            message:
+                                'Try a broader skill keyword or switch back to All.',
+                          ),
+                        )
+                      else
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 112),
+                          sliver: SliverList.separated(
+                            itemCount: mentors.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 12),
+                            itemBuilder: (context, index) {
+                              final student = mentors[index];
+                              return TalentCard(
+                                student: student,
+                                followersCount: controller.followersCountFor(
+                                  student,
+                                ),
+                                showcasesCount: controller
+                                    .postsByAuthor(student.id)
+                                    .length,
+                                isFollowing: controller.isStudentFollowed(
+                                  student.id,
+                                ),
+                                onTap: () => _openMentorProfile(student.id),
+                                onToggleFollow: () =>
+                                    controller.toggleFollow(student.id),
+                              );
+                            },
+                          ),
+                        ),
+                    ],
                   ],
                 ),
               ),
@@ -419,6 +597,49 @@ class _ExploreScreenState extends State<ExploreScreen> {
           },
         ),
       ),
+    );
+  }
+}
+
+class _SortChip extends StatelessWidget {
+  const _SortChip({
+    required this.label,
+    required this.icon,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+
+    return FilterChip(
+      selected: selected,
+      showCheckmark: false,
+      avatar: Icon(
+        icon,
+        size: 15,
+        color: selected ? scheme.primary : scheme.onSurfaceVariant,
+      ),
+      label: Text(label),
+      labelStyle: TextStyle(
+        fontSize: 12.5,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+        color: selected ? scheme.primary : scheme.onSurfaceVariant,
+      ),
+      selectedColor: scheme.primaryContainer,
+      backgroundColor: scheme.surfaceContainerLowest,
+      side: BorderSide(
+        color: selected
+            ? scheme.primary.withValues(alpha: 0.45)
+            : scheme.outlineVariant.withValues(alpha: 0.8),
+      ),
+      onSelected: (_) => onTap(),
     );
   }
 }

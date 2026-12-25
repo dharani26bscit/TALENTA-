@@ -6,6 +6,7 @@ import 'package:talenta/screens/auth/auth_screen.dart';
 import 'package:talenta/screens/auth/login_screen.dart';
 import 'package:talenta/screens/auth/signup_screen.dart';
 import 'package:talenta/screens/events/events_screen.dart';
+import 'package:talenta/screens/explore/explore_screen.dart';
 import 'package:talenta/screens/profile/profile_screen.dart';
 import 'package:talenta/screens/requests/requests_screen.dart';
 import 'package:talenta/screens/showcase/create_showcase_screen.dart';
@@ -149,10 +150,26 @@ void main() {
     await tester.tap(navTab('Explore'));
     await tester.pumpAndSettle();
     expect(find.text('Explore Skills'), findsOneWidget);
+    expect(find.text('Filter by Category'), findsOneWidget);
+    expect(find.text('Sort By'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilterChip, 'A–Z'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('List view'));
     await tester.pumpAndSettle();
     await tester.tap(find.textContaining('Mentors ('));
     await tester.pumpAndSettle();
+    expect(find.text('Sort Mentors'), findsOneWidget);
+    final exploreScroll = find
+        .descendant(
+          of: find.byType(ExploreScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Aarav Menon'),
+      200,
+      scrollable: exploreScroll,
+    );
     expect(find.text('Aarav Menon'), findsOneWidget);
 
     await tester.tap(navTab('Create'));
