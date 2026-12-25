@@ -82,7 +82,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(controller.isAuthenticated, isTrue);
-    expect(find.text('Spotlight'), findsOneWidget);
+    expect(find.text('Featured Skills'), findsOneWidget);
   });
 
   testWidgets('switches to Sign Up, creates account, and navigates home', (
@@ -131,7 +131,7 @@ void main() {
 
     expect(controller.isAuthenticated, isTrue);
     expect(controller.currentUser.name, 'Ananya Rao');
-    expect(find.text('Spotlight'), findsOneWidget);
+    expect(find.text('Featured Skills'), findsOneWidget);
   });
 
   testWidgets('navigates across Home, Explore, Create, Requests, and Profile', (
@@ -144,7 +144,7 @@ void main() {
     expect(navTab('Create'), findsOneWidget);
     expect(navTab('Requests'), findsOneWidget);
     expect(navTab('Profile'), findsOneWidget);
-    expect(find.text('Spotlight'), findsOneWidget);
+    expect(find.text('Featured Skills'), findsOneWidget);
 
     await tester.tap(navTab('Explore'));
     await tester.pumpAndSettle();
@@ -245,7 +245,7 @@ void main() {
       controller.allPosts.any((p) => p.title == 'Campus Audio Atlas'),
       isTrue,
     );
-    expect(find.text('Spotlight'), findsOneWidget);
+    expect(find.text('Featured Skills'), findsOneWidget);
   });
 
   testWidgets('opens Events from Home, registers, toggles dark, signs out', (

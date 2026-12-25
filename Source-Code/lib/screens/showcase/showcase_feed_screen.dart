@@ -211,7 +211,7 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Hi, ${controller.currentUser.name.split(' ').first} 👋',
+                                'Welcome back, ${controller.currentUser.name.split(' ').first} 👋',
                                 style: theme.textTheme.titleLarge?.copyWith(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w800,
@@ -219,7 +219,7 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Learn a fresh skill, share what you built, and connect with campus creators.',
+                                'Discover campus skills, share your talent, and learn together.',
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: Colors.white.withValues(alpha: 0.9),
                                   height: 1.4,
@@ -261,7 +261,7 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                       controller: _searchController,
                       onChanged: (value) => setState(() => _query = value),
                       decoration: InputDecoration(
-                        hintText: 'Search showcases, creators, or #tags...',
+                        hintText: 'Search skills, creators, or #tags...',
                         prefixIcon: const Icon(Icons.search_rounded),
                         suffixIcon: _query.isNotEmpty
                             ? IconButton(
@@ -274,6 +274,45 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                               )
                             : null,
                       ),
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                    child: Row(
+                      children: [
+                        Text(
+                          'Skill Categories',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                        const Spacer(),
+                        if (_selectedCategory != TalentCategory.all)
+                          TextButton(
+                            onPressed: () {
+                              setState(
+                                () => _selectedCategory = TalentCategory.all,
+                              );
+                            },
+                            style: TextButton.styleFrom(
+                              visualDensity: VisualDensity.compact,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                            ),
+                            child: const Text('Reset'),
+                          )
+                        else
+                          Text(
+                            '${TalentCategory.selectable.length} skills',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
@@ -295,7 +334,7 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                       child: Row(
                         children: [
                           Text(
-                            'Spotlight',
+                            'Featured Skills',
                             style: theme.textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w800,
                               letterSpacing: -0.2,
@@ -303,9 +342,16 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                           ),
                           const SizedBox(width: 6),
                           Icon(
-                            Icons.local_fire_department_rounded,
+                            Icons.auto_awesome_rounded,
                             size: 18,
                             color: scheme.secondary,
+                          ),
+                          const Spacer(),
+                          Text(
+                            '${featured.length} picks',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
                           ),
                         ],
                       ),
@@ -332,7 +378,7 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                                 category: post.category,
                                 height: 162,
                                 borderRadius: BorderRadius.circular(20),
-                                badgeText: 'Top Pick',
+                                badgeText: 'Featured',
                                 bottomWidget: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
