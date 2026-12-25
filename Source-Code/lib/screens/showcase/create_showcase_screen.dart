@@ -26,7 +26,7 @@ class _CreateShowcaseScreenState extends State<CreateShowcaseScreen> {
   final _tagsController = TextEditingController();
   final _linkController = TextEditingController();
 
-  TalentCategory _category = TalentCategory.development;
+  TalentCategory _category = TalentCategory.technology;
   int _accentIndex = 0;
 
   @override
@@ -36,6 +36,19 @@ class _CreateShowcaseScreenState extends State<CreateShowcaseScreen> {
     _tagsController.dispose();
     _linkController.dispose();
     super.dispose();
+  }
+
+  void _clearForm() {
+    _formKey.currentState?.reset();
+    _titleController.clear();
+    _descriptionController.clear();
+    _tagsController.clear();
+    _linkController.clear();
+    setState(() {
+      _category = TalentCategory.technology;
+      _accentIndex = 0;
+    });
+    FocusScope.of(context).unfocus();
   }
 
   void _publish() {
@@ -58,20 +71,11 @@ class _CreateShowcaseScreenState extends State<CreateShowcaseScreen> {
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Your showcase is live on Talenta!')),
+      const SnackBar(content: Text('Your skill is now live on Talenta!')),
     );
 
     if (widget.isEmbeddedTab) {
-      _formKey.currentState?.reset();
-      _titleController.clear();
-      _descriptionController.clear();
-      _tagsController.clear();
-      _linkController.clear();
-      setState(() {
-        _category = TalentCategory.development;
-        _accentIndex = 0;
-      });
-      FocusScope.of(context).unfocus();
+      _clearForm();
       widget.onPublished?.call();
     } else {
       Navigator.of(context).pop();
@@ -81,14 +85,15 @@ class _CreateShowcaseScreenState extends State<CreateShowcaseScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final previewTitle = _titleController.text.trim().isEmpty
-        ? 'Your Showcase Title'
+        ? 'Your Skill Title'
         : _titleController.text.trim();
 
     return Scaffold(
       appBar: widget.isEmbeddedTab
           ? null
-          : AppBar(title: const Text('Publish Showcase')),
+          : AppBar(title: const Text('Offer a Skill')),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -105,7 +110,7 @@ class _CreateShowcaseScreenState extends State<CreateShowcaseScreen> {
                 children: [
                   if (widget.isEmbeddedTab) ...[
                     Text(
-                      'Create Showcase',
+                      'Offer a Skill',
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.6,
@@ -113,9 +118,9 @@ class _CreateShowcaseScreenState extends State<CreateShowcaseScreen> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Share a project, tutorial, or creative piece with campus',
+                      'Share what you can teach and connect with campus learners',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -185,84 +190,156 @@ class _CreateShowcaseScreenState extends State<CreateShowcaseScreen> {
                   }),
                 ),
                 const SizedBox(height: 20),
-                TextFormField(
-                  controller: _titleController,
-                  onChanged: (_) => setState(() {}),
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: 'Title',
-                    hintText: 'e.g. Campus EcoTracker App',
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          'Skill Details',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _titleController,
+                          onChanged: (_) => setState(() {}),
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: const InputDecoration(
+                            labelText: 'Title',
+                            hintText:
+                                'e.g. Flutter UI Basics or Acoustic Guitar',
+                            prefixIcon: Icon(Icons.auto_awesome_outlined),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.trim().length < 4) {
+                              return 'Please enter a skill title (at least 4 characters).';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        DropdownButtonFormField<TalentCategory>(
+                          initialValue: _category,
+                          decoration: const InputDecoration(
+                            labelText: 'Category',
+                            prefixIcon: Icon(Icons.category_outlined),
+                          ),
+                          items: TalentCategory.selectable.map((category) {
+                            return DropdownMenuItem<TalentCategory>(
+                              value: category,
+                              child: Row(
+                                children: [
+                                  Icon(category.icon, size: 18),
+                                  const SizedBox(width: 10),
+                                  Text(category.label),
+                                ],
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            if (value == null) return;
+                            setState(() {
+                              _category = value;
+                              _accentIndex = value.defaultAccentIndex;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          controller: _descriptionController,
+                          maxLines: 4,
+                          textCapitalization: TextCapitalization.sentences,
+                          decoration: const InputDecoration(
+                            labelText: 'Description',
+                            hintText:
+                                'Describe what you will teach, experience level, and what learners will gain...',
+                            alignLabelWithHint: true,
+                          ),
+                          validator: (value) {
+                            if (value == null || value.trim().length < 12) {
+                              return 'Tell learners a bit more (at least 12 characters).';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          controller: _tagsController,
+                          decoration: const InputDecoration(
+                            labelText: 'Tags (comma-separated, optional)',
+                            hintText: 'Beginner Friendly, Hands-On, Live',
+                            prefixIcon: Icon(Icons.tag_rounded),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        TextFormField(
+                          controller: _linkController,
+                          decoration: const InputDecoration(
+                            labelText: 'Portfolio / Demo Link (optional)',
+                            hintText: 'github.com/username/project',
+                            prefixIcon: Icon(Icons.link_rounded),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  validator: (value) {
-                    if (value == null || value.trim().length < 4) {
-                      return 'Please enter at least 4 characters.';
-                    }
-                    return null;
-                  },
                 ),
-                const SizedBox(height: 14),
-                DropdownButtonFormField<TalentCategory>(
-                  initialValue: _category,
-                  decoration: const InputDecoration(labelText: 'Category'),
-                  items: TalentCategory.selectable.map((category) {
-                    return DropdownMenuItem<TalentCategory>(
-                      value: category,
-                      child: Row(
-                        children: [
-                          Icon(category.icon, size: 18),
-                          const SizedBox(width: 10),
-                          Text(category.label),
-                        ],
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    OutlinedButton(
+                      onPressed: _clearForm,
+                      child: const Text('Clear'),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: AppColors.brandGradient,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: scheme.primary.withValues(alpha: 0.30),
+                              blurRadius: 14,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(16),
+                            onTap: _publish,
+                            child: const SizedBox(
+                              height: 50,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.rocket_launch_rounded,
+                                    color: Colors.white,
+                                    size: 19,
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'Publish Skill',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
                       ),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    if (value == null) return;
-                    setState(() {
-                      _category = value;
-                      _accentIndex = value.defaultAccentIndex;
-                    });
-                  },
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _descriptionController,
-                  maxLines: 4,
-                  textCapitalization: TextCapitalization.sentences,
-                  decoration: const InputDecoration(
-                    labelText: 'Description',
-                    hintText: 'Share what you created, tools used, and what you learned...',
-                    alignLabelWithHint: true,
-                  ),
-                  validator: (value) {
-                    if (value == null || value.trim().length < 12) {
-                      return 'Tell us a bit more (at least 12 characters).';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _tagsController,
-                  decoration: const InputDecoration(
-                    labelText: 'Tags (comma-separated)',
-                    hintText: 'Flutter, Design, Open Source',
-                  ),
-                ),
-                const SizedBox(height: 14),
-                TextFormField(
-                  controller: _linkController,
-                  decoration: const InputDecoration(
-                    labelText: 'Project / Demo Link (optional)',
-                    hintText: 'github.com/username/project',
-                    prefixIcon: Icon(Icons.link_rounded),
-                  ),
-                ),
-                const SizedBox(height: 24),
-                FilledButton.icon(
-                  onPressed: _publish,
-                  icon: const Icon(Icons.rocket_launch_rounded),
-                  label: const Text('Publish to Talenta'),
+                    ),
+                  ],
                 ),
               ],
             ),

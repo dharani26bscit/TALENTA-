@@ -175,7 +175,7 @@ void main() {
 
     await tester.tap(navTab('Create'));
     await tester.pumpAndSettle();
-    expect(find.text('Create Showcase'), findsOneWidget);
+    expect(find.text('Offer a Skill'), findsOneWidget);
 
     await tester.tap(navTab('Requests'));
     await tester.pumpAndSettle();
@@ -244,7 +244,7 @@ void main() {
 
     final tagsField = find.widgetWithText(
       TextFormField,
-      'Tags (comma-separated)',
+      'Tags (comma-separated, optional)',
     );
     await tester.scrollUntilVisible(
       tagsField,
@@ -253,7 +253,7 @@ void main() {
     );
     await tester.enterText(tagsField, 'Audio, Flutter');
 
-    final publishButton = find.text('Publish to Talenta');
+    final publishButton = find.text('Publish Skill');
     await tester.scrollUntilVisible(
       publishButton,
       200,
