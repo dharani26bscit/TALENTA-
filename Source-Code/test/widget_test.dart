@@ -10,6 +10,7 @@ import 'package:talenta/screens/explore/explore_screen.dart';
 import 'package:talenta/screens/profile/profile_screen.dart';
 import 'package:talenta/screens/requests/requests_screen.dart';
 import 'package:talenta/screens/showcase/create_showcase_screen.dart';
+import 'package:talenta/screens/showcase/showcase_detail_screen.dart';
 import 'package:talenta/state/talenta_controller.dart';
 import 'package:talenta/widgets/event_card.dart';
 
@@ -336,5 +337,65 @@ void main() {
 
     expect(controller.isAuthenticated, isFalse);
     expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  testWidgets('opens Skill Details and sends a learning option request', (
+    WidgetTester tester,
+  ) async {
+    final controller = await pumpTalenta(tester);
+    final initialSent = controller.skillRequests.length;
+
+    await tester.tap(navTab('Explore'));
+    await tester.pumpAndSettle();
+
+    final skillCard = find.text('CampusPulse Design System 2.0').first;
+    await tester.scrollUntilVisible(
+      skillCard,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(ExploreScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(skillCard);
+    await tester.pumpAndSettle();
+
+    final detailScroll = find
+        .descendant(
+          of: find.byType(ShowcaseDetailScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    expect(find.text('Skill Details'), findsOneWidget);
+    expect(find.text('About this Skill'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Mentor Profile'),
+      250,
+      scrollable: detailScroll,
+    );
+    expect(find.text('Mentor Profile'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Learning Options'),
+      250,
+      scrollable: detailScroll,
+    );
+    expect(find.text('Learning Options'), findsOneWidget);
+
+    final requestBtn = find.widgetWithText(FilledButton, 'Request');
+    await tester.scrollUntilVisible(
+      requestBtn,
+      200,
+      scrollable: detailScroll,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(requestBtn);
+    await tester.pumpAndSettle();
+
+    expect(controller.skillRequests.length, initialSent + 1);
   });
 }
