@@ -9,7 +9,7 @@ class GradientBanner extends StatelessWidget {
     required this.accentIndex,
     required this.category,
     this.height = 156,
-    this.borderRadius = const BorderRadius.all(Radius.circular(16)),
+    this.borderRadius = const BorderRadius.all(Radius.circular(18)),
     this.badgeText,
     this.heroTag,
     this.bottomWidget,

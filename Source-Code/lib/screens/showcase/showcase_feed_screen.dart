@@ -96,15 +96,22 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                     child: Row(
                       children: [
                         Container(
-                          width: 42,
-                          height: 42,
+                          width: 44,
+                          height: 44,
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
+                            borderRadius: BorderRadius.circular(15),
                             gradient: LinearGradient(
-                              colors: [scheme.primary, scheme.tertiary],
+                              colors: [scheme.primary, scheme.secondary],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: scheme.primary.withValues(alpha: 0.28),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
                           ),
                           child: const Icon(
                             Icons.auto_awesome_rounded,
