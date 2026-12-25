@@ -184,6 +184,7 @@ class SeedData {
         likesCount: 84,
         projectLink: 'figma.com/@aarav/campuspulse',
         isFeatured: true,
+        rating: 4.9,
       ),
       ShowcasePost(
         id: 'p2',
@@ -198,6 +199,7 @@ class SeedData {
         likesCount: 126,
         projectLink: 'github.com/vikram-ml/signbridge',
         isFeatured: true,
+        rating: 4.9,
       ),
       ShowcasePost(
         id: 'p3',
@@ -212,6 +214,7 @@ class SeedData {
         likesCount: 142,
         projectLink: 'soundcloud.com/meera-nair/midnight-courtyard',
         isFeatured: true,
+        rating: 4.8,
       ),
       ShowcasePost(
         id: 'p4',
@@ -225,6 +228,7 @@ class SeedData {
         createdAt: now.subtract(const Duration(days: 2)),
         likesCount: 61,
         projectLink: 'github.com/dharani26bscit/studysprint',
+        rating: 4.7,
       ),
       ShowcasePost(
         id: 'p5',
@@ -238,6 +242,7 @@ class SeedData {
         createdAt: now.subtract(const Duration(days: 3)),
         likesCount: 98,
         projectLink: 'github.com/karthik-bot/agribot-mini',
+        rating: 4.8,
       ),
       ShowcasePost(
         id: 'p6',
@@ -250,6 +255,7 @@ class SeedData {
         accentIndex: 2,
         createdAt: now.subtract(const Duration(days: 4)),
         likesCount: 113,
+        rating: 4.9,
       ),
       ShowcasePost(
         id: 'p7',
@@ -262,6 +268,7 @@ class SeedData {
         accentIndex: 5,
         createdAt: now.subtract(const Duration(days: 6)),
         likesCount: 77,
+        rating: 4.7,
       ),
       ShowcasePost(
         id: 'p8',
@@ -274,6 +281,7 @@ class SeedData {
         accentIndex: 7,
         createdAt: now.subtract(const Duration(days: 8)),
         likesCount: 95,
+        rating: 4.8,
       ),
       ShowcasePost(
         id: 'p9',
@@ -288,6 +296,7 @@ class SeedData {
         likesCount: 109,
         projectLink: 'github.com/karthik-bot/campus-tech-kit',
         isFeatured: true,
+        rating: 5.0,
       ),
       ShowcasePost(
         id: 'p10',
@@ -300,6 +309,7 @@ class SeedData {
         accentIndex: 4,
         createdAt: now.subtract(const Duration(days: 1, hours: 12)),
         likesCount: 88,
+        rating: 4.8,
       ),
       ShowcasePost(
         id: 'p11',
@@ -312,6 +322,7 @@ class SeedData {
         accentIndex: 6,
         createdAt: now.subtract(const Duration(days: 2, hours: 6)),
         likesCount: 131,
+        rating: 4.9,
       ),
       ShowcasePost(
         id: 'p12',
@@ -324,6 +335,7 @@ class SeedData {
         accentIndex: 2,
         createdAt: now.subtract(const Duration(days: 3, hours: 5)),
         likesCount: 104,
+        rating: 4.7,
       ),
     ];
   }

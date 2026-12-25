@@ -13,6 +13,7 @@ class ShowcasePost {
     required this.likesCount,
     this.projectLink,
     this.isFeatured = false,
+    this.rating = 4.8,
   });
 
   final String id;
@@ -26,6 +27,7 @@ class ShowcasePost {
   final int likesCount;
   final String? projectLink;
   final bool isFeatured;
+  final double rating;
 
   Map<String, dynamic> toJson() {
     return {
@@ -40,6 +42,7 @@ class ShowcasePost {
       'likesCount': likesCount,
       'projectLink': projectLink,
       'isFeatured': isFeatured,
+      'rating': rating,
     };
   }
 
@@ -60,6 +63,7 @@ class ShowcasePost {
       likesCount: json['likesCount'] as int? ?? 0,
       projectLink: json['projectLink'] as String?,
       isFeatured: json['isFeatured'] as bool? ?? false,
+      rating: (json['rating'] as num?)?.toDouble() ?? 4.8,
     );
   }
 }
