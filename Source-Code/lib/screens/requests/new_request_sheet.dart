@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../data/models/talent_category.dart';
 import '../../state/talenta_controller.dart';
 
@@ -11,12 +12,20 @@ class NewRequestSheet extends StatefulWidget {
 }
 
 class _NewRequestSheetState extends State<NewRequestSheet> {
+  static const List<(String, IconData)> _methods = [
+    ('1-on-1 Skill Swap', Icons.swap_horiz_rounded),
+    ('Online Video Call', Icons.video_call_rounded),
+    ('In-Person Meetup', Icons.location_on_outlined),
+    ('Self-Paced Guide', Icons.menu_book_rounded),
+  ];
+
   final _formKey = GlobalKey<FormState>();
   final _topicController = TextEditingController();
   final _messageController = TextEditingController();
 
   String? _selectedStudentId;
-  TalentCategory _category = TalentCategory.design;
+  TalentCategory _category = TalentCategory.technology;
+  String _selectedMethod = _methods.first.$1;
 
   @override
   void dispose() {
@@ -32,14 +41,14 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
 
     TalentaScope.of(context).sendSkillRequest(
       studentId: studentId,
-      skillTopic: _topicController.text,
-      message: _messageController.text,
+      skillTopic: '${_topicController.text.trim()} ($_selectedMethod)',
+      message: _messageController.text.trim(),
       category: _category,
     );
 
     Navigator.of(context).pop(true);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Skill-swap request sent!')),
+      SnackBar(content: Text('Skill request sent ($_selectedMethod)!')),
     );
   }
 
@@ -50,9 +59,10 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
     _selectedStudentId ??= students.first.id;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, bottomInset + 20),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, bottomInset + 22),
       child: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -61,23 +71,23 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'New Skill Request',
+                'Request a Skill',
                 style: theme.textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                'Ask a campus creator for a skill swap, review, or collab session.',
+                'Ask a campus mentor for a skill swap, walkthrough, or collab session.',
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                  color: scheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 initialValue: _selectedStudentId,
                 decoration: const InputDecoration(
-                  labelText: 'Send To',
+                  labelText: 'Ask Mentor',
                   prefixIcon: Icon(Icons.person_outline_rounded),
                 ),
                 items: students.map((student) {
@@ -99,7 +109,7 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
               DropdownButtonFormField<TalentCategory>(
                 initialValue: _category,
                 decoration: const InputDecoration(
-                  labelText: 'Skill Area',
+                  labelText: 'Category',
                   prefixIcon: Icon(Icons.category_outlined),
                 ),
                 items: TalentCategory.selectable.map((cat) {
@@ -119,18 +129,57 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
                 controller: _topicController,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
-                  labelText: 'Skill / Topic',
-                  hintText: 'e.g. Figma Prototyping Swap',
-                  prefixIcon: Icon(Icons.auto_awesome_outlined),
+                  labelText: 'Skill You Want to Learn',
+                  hintText: 'e.g. Conversational French or Flutter State',
+                  prefixIcon: Icon(Icons.school_outlined),
                 ),
                 validator: (value) {
                   if (value == null || value.trim().length < 3) {
-                    return 'Enter a short topic (at least 3 characters).';
+                    return 'Enter a skill name (at least 3 characters).';
                   }
                   return null;
                 },
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
+              Text(
+                'Preferred Learning Method',
+                style: theme.textTheme.labelLarge?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _methods.map((entry) {
+                  final (label, icon) = entry;
+                  final selected = _selectedMethod == label;
+                  return ChoiceChip(
+                    selected: selected,
+                    showCheckmark: false,
+                    avatar: Icon(
+                      icon,
+                      size: 15,
+                      color: selected ? Colors.white : scheme.primary,
+                    ),
+                    label: Text(label),
+                    labelStyle: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: selected ? Colors.white : scheme.onSurface,
+                    ),
+                    selectedColor: scheme.primary,
+                    backgroundColor: scheme.surfaceContainerLowest,
+                    side: BorderSide(
+                      color: selected
+                          ? scheme.primary
+                          : scheme.outlineVariant.withValues(alpha: 0.8),
+                    ),
+                    onSelected: (_) => setState(() => _selectedMethod = label),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 14),
               TextFormField(
                 controller: _messageController,
                 maxLines: 3,
@@ -142,16 +191,49 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
                 ),
                 validator: (value) {
                   if (value == null || value.trim().length < 8) {
-                    return 'Write a quick note (at least 8 characters).';
+                    return 'Write a quick message (at least 8 characters).';
                   }
                   return null;
                 },
               ),
               const SizedBox(height: 18),
-              FilledButton.icon(
-                onPressed: _send,
-                icon: const Icon(Icons.send_rounded, size: 18),
-                label: const Text('Send Request'),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: AppColors.brandGradient,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: scheme.primary.withValues(alpha: 0.30),
+                      blurRadius: 14,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(16),
+                    onTap: _send,
+                    child: const SizedBox(
+                      height: 50,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.send_rounded, color: Colors.white, size: 18),
+                          SizedBox(width: 8),
+                          Text(
+                            'Send Request',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ),
             ],
           ),

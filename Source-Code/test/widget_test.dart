@@ -175,7 +175,8 @@ void main() {
 
     await tester.tap(navTab('Create'));
     await tester.pumpAndSettle();
-    expect(find.text('Offer a Skill'), findsOneWidget);
+    expect(find.text('Offer a Skill'), findsWidgets);
+    expect(find.text('Request a Skill'), findsOneWidget);
 
     await tester.tap(navTab('Requests'));
     await tester.pumpAndSettle();

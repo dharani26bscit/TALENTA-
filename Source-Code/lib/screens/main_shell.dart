@@ -34,6 +34,7 @@ class _MainShellState extends State<MainShell> {
       CreateShowcaseScreen(
         isEmbeddedTab: true,
         onPublished: () => _selectTab(0),
+        onRequestSent: () => _selectTab(3),
       ),
       const RequestsScreen(),
       const ProfileScreen(),
