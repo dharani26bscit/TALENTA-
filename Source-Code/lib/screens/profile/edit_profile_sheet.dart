@@ -18,6 +18,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   late final TextEditingController _yearController;
   late final TextEditingController _bioController;
   late final TextEditingController _skillsController;
+  late final TextEditingController _learningSkillsController;
   late TalentCategory _primaryCategory;
   bool _initialized = false;
 
@@ -32,6 +33,9 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     _yearController = TextEditingController(text: user.year);
     _bioController = TextEditingController(text: user.bio);
     _skillsController = TextEditingController(text: user.skills.join(', '));
+    _learningSkillsController = TextEditingController(
+      text: user.learningSkills.join(', '),
+    );
     _primaryCategory = user.primaryCategory;
     _initialized = true;
   }
@@ -44,6 +48,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     _yearController.dispose();
     _bioController.dispose();
     _skillsController.dispose();
+    _learningSkillsController.dispose();
     super.dispose();
   }
 
@@ -51,6 +56,11 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final skills = _skillsController.text
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    final learningSkills = _learningSkillsController.text
         .split(',')
         .map((s) => s.trim())
         .where((s) => s.isNotEmpty)
@@ -63,6 +73,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
       year: _yearController.text,
       bio: _bioController.text,
       skills: skills,
+      learningSkills: learningSkills,
       primaryCategory: _primaryCategory,
     );
 
@@ -153,8 +164,16 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
               TextFormField(
                 controller: _skillsController,
                 decoration: const InputDecoration(
-                  labelText: 'Skills (comma-separated)',
+                  labelText: 'Skills Offered (comma-separated)',
                   hintText: 'Flutter, UI/UX, Photography',
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _learningSkillsController,
+                decoration: const InputDecoration(
+                  labelText: 'Skills Learning (comma-separated)',
+                  hintText: 'Japanese, Guitar, Pitching',
                 ),
               ),
               const SizedBox(height: 18),

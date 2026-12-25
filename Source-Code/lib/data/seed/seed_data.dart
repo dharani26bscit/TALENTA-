@@ -19,6 +19,12 @@ class SeedData {
     bio:
         'Crafting thoughtful Flutter experiences, exploring design systems, and collaborating with fellow campus creators on real student-led projects.',
     skills: ['Flutter', 'UI/UX', 'Dart', 'Firebase', 'Prototyping'],
+    learningSkills: [
+      'Japanese',
+      'Acoustic Guitar',
+      'Startup Pitching',
+      'Calisthenics',
+    ],
     primaryCategory: TalentCategory.development,
     followersCount: 48,
     accentIndex: 0,

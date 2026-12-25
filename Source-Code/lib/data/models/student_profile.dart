@@ -9,6 +9,7 @@ class StudentProfile {
     required this.year,
     required this.bio,
     required this.skills,
+    this.learningSkills = const [],
     required this.primaryCategory,
     required this.followersCount,
     required this.accentIndex,
@@ -23,6 +24,7 @@ class StudentProfile {
   final String year;
   final String bio;
   final List<String> skills;
+  final List<String> learningSkills;
   final TalentCategory primaryCategory;
   final int followersCount;
   final int accentIndex;
@@ -47,6 +49,7 @@ class StudentProfile {
     String? year,
     String? bio,
     List<String>? skills,
+    List<String>? learningSkills,
     TalentCategory? primaryCategory,
     int? followersCount,
     int? accentIndex,
@@ -61,6 +64,7 @@ class StudentProfile {
       year: year ?? this.year,
       bio: bio ?? this.bio,
       skills: skills ?? this.skills,
+      learningSkills: learningSkills ?? this.learningSkills,
       primaryCategory: primaryCategory ?? this.primaryCategory,
       followersCount: followersCount ?? this.followersCount,
       accentIndex: accentIndex ?? this.accentIndex,
@@ -78,6 +82,7 @@ class StudentProfile {
       'year': year,
       'bio': bio,
       'skills': skills,
+      'learningSkills': learningSkills,
       'primaryCategory': primaryCategory.name,
       'followersCount': followersCount,
       'accentIndex': accentIndex,
@@ -95,6 +100,9 @@ class StudentProfile {
       year: json['year'] as String? ?? '',
       bio: json['bio'] as String? ?? '',
       skills: (json['skills'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toList(),
+      learningSkills: (json['learningSkills'] as List<dynamic>? ?? const [])
           .map((e) => e.toString())
           .toList(),
       primaryCategory: TalentCategory.fromName(

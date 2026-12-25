@@ -233,11 +233,54 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   child: Row(
                                     crossAxisAlignment: CrossAxisAlignment.end,
                                     children: [
-                                      MonogramAvatar(
-                                        initials: user.initials,
-                                        accentIndex: user.accentIndex,
-                                        radius: 34,
-                                        showBorder: true,
+                                      InkWell(
+                                        customBorder: const CircleBorder(),
+                                        onTap: () {
+                                          controller
+                                              .cycleCurrentUserAvatarTheme();
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                'Profile photo placeholder style updated',
+                                              ),
+                                              duration: Duration(seconds: 2),
+                                            ),
+                                          );
+                                        },
+                                        child: Stack(
+                                          clipBehavior: Clip.none,
+                                          children: [
+                                            MonogramAvatar(
+                                              initials: user.initials,
+                                              accentIndex: user.accentIndex,
+                                              radius: 36,
+                                              showBorder: true,
+                                            ),
+                                            Positioned(
+                                              right: 0,
+                                              bottom: 0,
+                                              child: Container(
+                                                width: 26,
+                                                height: 26,
+                                                decoration: BoxDecoration(
+                                                  color: scheme.primary,
+                                                  shape: BoxShape.circle,
+                                                  border: Border.all(
+                                                    color: scheme.surface,
+                                                    width: 2,
+                                                  ),
+                                                ),
+                                                child: const Icon(
+                                                  Icons.camera_alt_rounded,
+                                                  size: 13,
+                                                  color: Colors.white,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                       const Spacer(),
                                       Padding(
@@ -332,16 +375,110 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     height: 1.45,
                                   ),
                                 ),
-                                if (user.skills.isNotEmpty) ...[
-                                  const SizedBox(height: 12),
+                                const SizedBox(height: 16),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.auto_awesome_rounded,
+                                      size: 16,
+                                      color: scheme.primary,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Skills Offered',
+                                      style: theme.textTheme.labelLarge
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                if (user.skills.isEmpty)
+                                  Text(
+                                    'Add skills you can teach in Edit Profile.',
+                                    style: theme.textTheme.bodySmall,
+                                  )
+                                else
                                   Wrap(
                                     spacing: 6,
                                     runSpacing: 6,
                                     children: user.skills.map((skill) {
-                                      return Chip(label: Text(skill));
+                                      return Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 11,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: scheme.primaryContainer
+                                              .withValues(alpha: 0.65),
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          skill,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                            color: scheme.primary,
+                                          ),
+                                        ),
+                                      );
                                     }).toList(),
                                   ),
-                                ],
+                                const SizedBox(height: 14),
+                                Row(
+                                  children: [
+                                    Icon(
+                                      Icons.school_rounded,
+                                      size: 16,
+                                      color: scheme.secondary,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Skills Learning',
+                                      style: theme.textTheme.labelLarge
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                if (user.learningSkills.isEmpty)
+                                  Text(
+                                    'Add skills you want to learn in Edit Profile.',
+                                    style: theme.textTheme.bodySmall,
+                                  )
+                                else
+                                  Wrap(
+                                    spacing: 6,
+                                    runSpacing: 6,
+                                    children: user.learningSkills.map((skill) {
+                                      return Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 11,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: scheme.secondaryContainer
+                                              .withValues(alpha: 0.65),
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          skill,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w700,
+                                            color: scheme.secondary,
+                                          ),
+                                        ),
+                                      );
+                                    }).toList(),
+                                  ),
                                 const SizedBox(height: 16),
                                 Row(
                                   children: [

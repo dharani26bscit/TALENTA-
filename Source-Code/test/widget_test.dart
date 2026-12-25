@@ -226,6 +226,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('My Portfolio'), findsOneWidget);
     expect(find.text('Dharani K'), findsOneWidget);
+    expect(find.text('Skills Offered'), findsOneWidget);
+    expect(find.text('Skills Learning'), findsOneWidget);
   });
 
   testWidgets('publishes a showcase from the Create tab and returns Home', (

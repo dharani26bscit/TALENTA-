@@ -514,6 +514,7 @@ class TalentaController extends ChangeNotifier {
     required String year,
     required String bio,
     required List<String> skills,
+    List<String>? learningSkills,
     required TalentCategory primaryCategory,
   }) {
     _currentUser = _currentUser.copyWith(
@@ -523,7 +524,18 @@ class TalentaController extends ChangeNotifier {
       year: year.trim(),
       bio: bio.trim(),
       skills: skills.where((s) => s.trim().isNotEmpty).toList(),
+      learningSkills: learningSkills
+          ?.where((s) => s.trim().isNotEmpty)
+          .toList(),
       primaryCategory: primaryCategory,
+    );
+    notifyListeners();
+    _persist();
+  }
+
+  void cycleCurrentUserAvatarTheme() {
+    _currentUser = _currentUser.copyWith(
+      accentIndex: (_currentUser.accentIndex + 1) % 8,
     );
     notifyListeners();
     _persist();
