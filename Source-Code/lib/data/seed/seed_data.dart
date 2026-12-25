@@ -1,0 +1,375 @@
+import '../models/showcase_comment.dart';
+import '../models/showcase_post.dart';
+import '../models/student_profile.dart';
+import '../models/talent_category.dart';
+import '../models/talent_event.dart';
+
+class SeedData {
+  SeedData._();
+
+  static const String currentUserId = 'me';
+
+  static StudentProfile get defaultCurrentUser => const StudentProfile(
+    id: currentUserId,
+    name: 'Dharani K',
+    headline: 'Mobile Builder & Creative Technologist',
+    department: 'B.Sc Information Technology',
+    year: '3rd Year',
+    bio:
+        'Crafting thoughtful Flutter experiences, exploring design systems, and collaborating with fellow campus creators on real student-led projects.',
+    skills: ['Flutter', 'UI/UX', 'Dart', 'Firebase', 'Prototyping'],
+    primaryCategory: TalentCategory.development,
+    followersCount: 48,
+    accentIndex: 0,
+    isVerified: true,
+    isCurrentUser: true,
+  );
+
+  static List<StudentProfile> get students => const [
+    StudentProfile(
+      id: 's1',
+      name: 'Aarav Menon',
+      headline: 'Product Designer & Motion Enthusiast',
+      department: 'Visual Communication',
+      year: 'Final Year',
+      bio:
+          'Turning messy campus problems into calm, accessible interfaces with Figma micro-interactions and bold editorial typography.',
+      skills: ['Figma', 'Motion Design', 'Design Systems', 'User Research'],
+      primaryCategory: TalentCategory.design,
+      followersCount: 192,
+      accentIndex: 3,
+      isVerified: true,
+    ),
+    StudentProfile(
+      id: 's2',
+      name: 'Meera Nair',
+      headline: 'Indie Vocalist & Lo-Fi Producer',
+      department: 'Computer Science',
+      year: '2nd Year',
+      bio:
+          'Blending Carnatic melodies with warm synth chords. Performing live at acoustic evenings and producing background scores for student short films.',
+      skills: ['Songwriting', 'Ableton Live', 'Vocals', 'Acoustic Guitar'],
+      primaryCategory: TalentCategory.music,
+      followersCount: 318,
+      accentIndex: 1,
+      isVerified: true,
+    ),
+    StudentProfile(
+      id: 's3',
+      name: 'Karthik Rajan',
+      headline: 'Robotics Lead & Embedded Developer',
+      department: 'Electronics & Comm.',
+      year: '3rd Year',
+      bio:
+          'Building autonomous rovers, line followers, and low-power sensor nodes with ESP32 and ROS. Always happy to mentor first-years.',
+      skills: ['ROS', 'ESP32', 'C++', 'PCB Design', '3D Printing'],
+      primaryCategory: TalentCategory.robotics,
+      followersCount: 164,
+      accentIndex: 4,
+      isVerified: true,
+    ),
+    StudentProfile(
+      id: 's4',
+      name: 'Diya Subramanian',
+      headline: 'Street Photographer & Visual Storyteller',
+      department: 'Media Studies',
+      year: '2nd Year',
+      bio:
+          'Chasing monsoon reflections, golden hour architecture, and candid campus moments on 35mm and digital mirrorless.',
+      skills: ['Lightroom', 'Street Photo', 'Portraits', 'Color Grading'],
+      primaryCategory: TalentCategory.photography,
+      followersCount: 274,
+      accentIndex: 2,
+      isVerified: true,
+    ),
+    StudentProfile(
+      id: 's5',
+      name: 'Vikram Iyer',
+      headline: 'Applied ML & Computer Vision Builder',
+      department: 'Data Science',
+      year: 'Final Year',
+      bio:
+          'Shipping lightweight edge AI models that help students with sign-language translation, study summarization, and campus accessibility.',
+      skills: ['PyTorch', 'TensorFlow Lite', 'Python', 'FastAPI', 'OpenCV'],
+      primaryCategory: TalentCategory.aiMl,
+      followersCount: 229,
+      accentIndex: 6,
+      isVerified: true,
+    ),
+    StudentProfile(
+      id: 's6',
+      name: 'Nandini Rao',
+      headline: 'Digital Illustrator & Mural Artist',
+      department: 'Fine Arts',
+      year: '3rd Year',
+      bio:
+          'Drawing expressive botanical worlds, zine covers, and vibrant campus murals inspired by South Indian folk motifs.',
+      skills: ['Procreate', 'Acrylics', 'Character Art', 'Storyboarding'],
+      primaryCategory: TalentCategory.art,
+      followersCount: 205,
+      accentIndex: 5,
+    ),
+    StudentProfile(
+      id: 's7',
+      name: 'Rohan Sharma',
+      headline: 'Choreographer & Stage Director',
+      department: 'Commerce',
+      year: 'Final Year',
+      bio:
+          'Leading the campus contemporary dance crew and directing high-energy cultural fest finales across inter-college stages.',
+      skills: ['Contemporary', 'Choreography', 'Lighting Cues', 'Acting'],
+      primaryCategory: TalentCategory.performing,
+      followersCount: 286,
+      accentIndex: 7,
+      isVerified: true,
+    ),
+  ];
+
+  static List<ShowcasePost> get posts {
+    final now = DateTime.now();
+    return [
+      ShowcasePost(
+        id: 'p1',
+        authorId: 's1',
+        title: 'CampusPulse Design System 2.0',
+        description:
+            'A complete Material 3 component library designed for student clubs. Includes accessible color tokens, event poster templates, schedule cards, and interactive prototypes built in Figma over six weekends.',
+        category: TalentCategory.design,
+        tags: ['Design System', 'Figma', 'Accessibility'],
+        accentIndex: 3,
+        createdAt: now.subtract(const Duration(hours: 3)),
+        likesCount: 84,
+        projectLink: 'figma.com/@aarav/campuspulse',
+        isFeatured: true,
+      ),
+      ShowcasePost(
+        id: 'p2',
+        authorId: 's5',
+        title: 'SignBridge: Offline Sign Language Tutor',
+        description:
+            'Lightweight on-device hand gesture recognizer trained on 14,000 curated frames to help beginners practice everyday sign language phrases right from their phone with zero cloud latency.',
+        category: TalentCategory.aiMl,
+        tags: ['Edge AI', 'Computer Vision', 'Accessibility'],
+        accentIndex: 6,
+        createdAt: now.subtract(const Duration(hours: 9)),
+        likesCount: 126,
+        projectLink: 'github.com/vikram-ml/signbridge',
+        isFeatured: true,
+      ),
+      ShowcasePost(
+        id: 'p3',
+        authorId: 's2',
+        title: 'Midnight Courtyard — Acoustic EP',
+        description:
+            'Three original tracks recorded live inside the open-air quadrangle after rain. Featuring layered acoustic guitar, soft percussive loops, and bilingual lyrics about final-year friendships.',
+        category: TalentCategory.music,
+        tags: ['Original EP', 'Acoustic', 'Live Session'],
+        accentIndex: 1,
+        createdAt: now.subtract(const Duration(days: 1, hours: 4)),
+        likesCount: 142,
+        projectLink: 'soundcloud.com/meera-nair/midnight-courtyard',
+        isFeatured: true,
+      ),
+      ShowcasePost(
+        id: 'p4',
+        authorId: 'me',
+        title: 'StudySprint Focus Companion',
+        description:
+            'A clean Flutter Pomodoro and exam revision planner built for classmates preparing for semester finals. Features offline session streaks, calm themes, and distraction-free timers.',
+        category: TalentCategory.development,
+        tags: ['Flutter', 'Material 3', 'Offline-First'],
+        accentIndex: 0,
+        createdAt: now.subtract(const Duration(days: 2)),
+        likesCount: 61,
+        projectLink: 'github.com/dharani26bscit/studysprint',
+      ),
+      ShowcasePost(
+        id: 'p5',
+        authorId: 's3',
+        title: 'AgriBot Mini: Autonomous Soil Rover',
+        description:
+            'A compact solar-assisted rover engineered by our robotics squad to map moisture levels across raised garden beds and stream readings over Bluetooth to a mobile dashboard.',
+        category: TalentCategory.robotics,
+        tags: ['ESP32', 'Autonomous', 'Green Tech'],
+        accentIndex: 4,
+        createdAt: now.subtract(const Duration(days: 3)),
+        likesCount: 98,
+        projectLink: 'github.com/karthik-bot/agribot-mini',
+      ),
+      ShowcasePost(
+        id: 'p6',
+        authorId: 's4',
+        title: 'Monsoon Silhouettes Photo Essay',
+        description:
+            'Twelve high-contrast frames documenting the first heavy July showers around the library steps, bus bays, and lantern-lit tea stalls just outside the south gate.',
+        category: TalentCategory.photography,
+        tags: ['Photo Essay', 'Monsoon', 'Street'],
+        accentIndex: 2,
+        createdAt: now.subtract(const Duration(days: 4)),
+        likesCount: 113,
+      ),
+      ShowcasePost(
+        id: 'p7',
+        authorId: 's6',
+        title: 'Botanical Folk Zine — Issue 04',
+        description:
+            'A 24-page illustrated zine pairing campus flora sketches with short student poems. Printed on recycled paper for the annual Art Guild charity bazaar.',
+        category: TalentCategory.art,
+        tags: ['Illustration', 'Zine', 'Folk Art'],
+        accentIndex: 5,
+        createdAt: now.subtract(const Duration(days: 6)),
+        likesCount: 77,
+      ),
+      ShowcasePost(
+        id: 'p8',
+        authorId: 's7',
+        title: 'Echoes of Rhythm — Stage Finale',
+        description:
+            'Choreography blueprint, synchronized lighting cues, and behind-the-scenes rehearsal breakdown from our first-place contemporary ensemble performance at Spectra Fest.',
+        category: TalentCategory.performing,
+        tags: ['Dance', 'Stage Production', 'Inter-College'],
+        accentIndex: 7,
+        createdAt: now.subtract(const Duration(days: 8)),
+        likesCount: 95,
+      ),
+    ];
+  }
+
+  static List<ShowcaseComment> get comments {
+    final now = DateTime.now();
+    return [
+      ShowcaseComment(
+        id: 'c1',
+        postId: 'p1',
+        authorName: 'Meera Nair',
+        authorInitials: 'MN',
+        body:
+            'The event poster templates saved our music club hours last week. Clean spacing!',
+        createdAt: now.subtract(const Duration(hours: 2)),
+      ),
+      ShowcaseComment(
+        id: 'c2',
+        postId: 'p1',
+        authorName: 'Vikram Iyer',
+        authorInitials: 'VI',
+        body: 'Love the dark mode contrast tokens — definitely borrowing ideas.',
+        createdAt: now.subtract(const Duration(hours: 1)),
+      ),
+      ShowcaseComment(
+        id: 'c3',
+        postId: 'p2',
+        authorName: 'Aarav Menon',
+        authorInitials: 'AM',
+        body:
+            'Running this fully offline is huge. Would love to help polish the practice UI!',
+        createdAt: now.subtract(const Duration(hours: 5)),
+      ),
+      ShowcaseComment(
+        id: 'c4',
+        postId: 'p3',
+        authorName: 'Diya Subramanian',
+        authorInitials: 'DS',
+        body: 'Track 2 hits so differently during evening walks. Keep going!',
+        createdAt: now.subtract(const Duration(hours: 18)),
+      ),
+      ShowcaseComment(
+        id: 'c5',
+        postId: 'p4',
+        authorName: 'Karthik Rajan',
+        authorInitials: 'KR',
+        body: 'Used this while debugging my microcontroller lab — super smooth.',
+        createdAt: now.subtract(const Duration(days: 1)),
+      ),
+    ];
+  }
+
+  static List<TalentEvent> get events {
+    final now = DateTime.now();
+    return [
+      TalentEvent(
+        id: 'e1',
+        title: 'Talenta Buildathon 2027',
+        organizer: 'Developer Student Club',
+        category: TalentCategory.development,
+        venue: 'Innovation Hub · Hall B',
+        dateTime: now.add(const Duration(days: 4, hours: 10)),
+        summary:
+            'A 24-hour sprint to prototype mobile or web tools that improve campus life. Teams of up to 4 builders with mentor checkpoints, midnight snacks, and live demo pitches.',
+        prize: '₹40,000 + Cloud Credits',
+        capacity: 120,
+        registeredCount: 94,
+        accentIndex: 0,
+      ),
+      TalentEvent(
+        id: 'e2',
+        title: 'Twilight Acoustic Unplugged',
+        organizer: 'Cadence Music Society',
+        category: TalentCategory.music,
+        venue: 'Open-Air Quadrangle',
+        dateTime: now.add(const Duration(days: 7, hours: 17)),
+        summary:
+            'Bring your guitar, keys, flute, or voice for an intimate sunset showcase. Original compositions and acoustic covers welcome — soundcheck opens an hour prior.',
+        prize: 'Studio Recording Session',
+        capacity: 80,
+        registeredCount: 58,
+        accentIndex: 1,
+      ),
+      TalentEvent(
+        id: 'e3',
+        title: 'FrameShift: 48h Photo Walk',
+        organizer: 'Shutterbugs Collective',
+        category: TalentCategory.photography,
+        venue: 'South Gate Plaza',
+        dateTime: now.add(const Duration(days: 10, hours: 6)),
+        summary:
+            'Capture three themed street stories across the neighborhood within 48 hours. Finalists are printed and exhibited along the main library corridor.',
+        prize: 'Exhibition Feature + Gear Voucher',
+        capacity: 60,
+        registeredCount: 41,
+        accentIndex: 2,
+      ),
+      TalentEvent(
+        id: 'e4',
+        title: 'PixelCraft UI/UX Jam',
+        organizer: 'Design Guild',
+        category: TalentCategory.design,
+        venue: 'Design Studio 302',
+        dateTime: now.add(const Duration(days: 13, hours: 9)),
+        summary:
+            'Redesign a real-world civic service flow in 6 hours. Critiqued by alumni product designers focusing on clarity, accessibility, and motion storytelling.',
+        prize: '₹15,000 + Portfolio Review',
+        capacity: 50,
+        registeredCount: 36,
+        accentIndex: 3,
+      ),
+      TalentEvent(
+        id: 'e5',
+        title: 'RoboArena Line & Maze Challenge',
+        organizer: 'Mechatronics Lab',
+        category: TalentCategory.robotics,
+        venue: 'Engineering Atrium',
+        dateTime: now.add(const Duration(days: 18, hours: 11)),
+        summary:
+            'Pit your custom autonomous bots against high-speed curves and adaptive maze obstacles. Open hardware specs and beginner starter kits available.',
+        prize: '₹25,000 + Lab Grant',
+        capacity: 40,
+        registeredCount: 29,
+        accentIndex: 4,
+      ),
+      TalentEvent(
+        id: 'e6',
+        title: 'AI for Good Pitch Day',
+        organizer: 'Data Science Forum',
+        category: TalentCategory.aiMl,
+        venue: 'Seminar Auditorium',
+        dateTime: now.add(const Duration(days: 22, hours: 14)),
+        summary:
+            'Present responsible, lightweight machine learning ideas tackling education, climate, or local accessibility challenges in a crisp 5-minute demo.',
+        prize: 'Research Grant + Mentorship',
+        capacity: 100,
+        registeredCount: 63,
+        accentIndex: 6,
+      ),
+    ];
+  }
+}

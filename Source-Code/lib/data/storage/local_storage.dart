@@ -1,0 +1,129 @@
+import 'dart:convert';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../models/showcase_comment.dart';
+import '../models/showcase_post.dart';
+import '../models/student_profile.dart';
+
+class PersistedTalentaState {
+  const PersistedTalentaState({
+    this.currentUser,
+    this.customPosts = const [],
+    this.deletedPostIds = const {},
+    this.likedPostIds = const {},
+    this.bookmarkedPostIds = const {},
+    this.followedStudentIds = const {},
+    this.registeredEventIds = const {},
+    this.customComments = const [],
+    this.themeMode = ThemeMode.system,
+  });
+
+  final StudentProfile? currentUser;
+  final List<ShowcasePost> customPosts;
+  final Set<String> deletedPostIds;
+  final Set<String> likedPostIds;
+  final Set<String> bookmarkedPostIds;
+  final Set<String> followedStudentIds;
+  final Set<String> registeredEventIds;
+  final List<ShowcaseComment> customComments;
+  final ThemeMode themeMode;
+
+  Map<String, dynamic> toJson() {
+    return {
+      'currentUser': currentUser?.toJson(),
+      'customPosts': customPosts.map((p) => p.toJson()).toList(),
+      'deletedPostIds': deletedPostIds.toList(),
+      'likedPostIds': likedPostIds.toList(),
+      'bookmarkedPostIds': bookmarkedPostIds.toList(),
+      'followedStudentIds': followedStudentIds.toList(),
+      'registeredEventIds': registeredEventIds.toList(),
+      'customComments': customComments.map((c) => c.toJson()).toList(),
+      'themeMode': themeMode.name,
+    };
+  }
+
+  factory PersistedTalentaState.fromJson(Map<String, dynamic> json) {
+    final userMap = json['currentUser'];
+    return PersistedTalentaState(
+      currentUser: userMap is Map<String, dynamic>
+          ? StudentProfile.fromJson(userMap)
+          : null,
+      customPosts: (json['customPosts'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(ShowcasePost.fromJson)
+          .toList(),
+      deletedPostIds: (json['deletedPostIds'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toSet(),
+      likedPostIds: (json['likedPostIds'] as List<dynamic>? ?? const [])
+          .map((e) => e.toString())
+          .toSet(),
+      bookmarkedPostIds:
+          (json['bookmarkedPostIds'] as List<dynamic>? ?? const [])
+              .map((e) => e.toString())
+              .toSet(),
+      followedStudentIds:
+          (json['followedStudentIds'] as List<dynamic>? ?? const [])
+              .map((e) => e.toString())
+              .toSet(),
+      registeredEventIds:
+          (json['registeredEventIds'] as List<dynamic>? ?? const [])
+              .map((e) => e.toString())
+              .toSet(),
+      customComments: (json['customComments'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(ShowcaseComment.fromJson)
+          .toList(),
+      themeMode: _parseThemeMode(json['themeMode'] as String?),
+    );
+  }
+
+  static ThemeMode _parseThemeMode(String? value) {
+    return ThemeMode.values.firstWhere(
+      (mode) => mode.name == value,
+      orElse: () => ThemeMode.system,
+    );
+  }
+}
+
+class LocalStorage {
+  LocalStorage({this._prefs});
+
+  static const String stateKey = 'talenta_app_state_v1';
+
+  SharedPreferences? _prefs;
+
+  Future<SharedPreferences> _ensurePrefs() async {
+    return _prefs ??= await SharedPreferences.getInstance();
+  }
+
+  Future<PersistedTalentaState> load() async {
+    final prefs = await _ensurePrefs();
+    final raw = prefs.getString(stateKey);
+    if (raw == null || raw.isEmpty) {
+      return const PersistedTalentaState();
+    }
+
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        return PersistedTalentaState.fromJson(decoded);
+      }
+    } catch (_) {
+      // Fall back to clean seed state if local snapshot is corrupted.
+    }
+    return const PersistedTalentaState();
+  }
+
+  Future<void> save(PersistedTalentaState state) async {
+    final prefs = await _ensurePrefs();
+    await prefs.setString(stateKey, jsonEncode(state.toJson()));
+  }
+
+  Future<void> clear() async {
+    final prefs = await _ensurePrefs();
+    await prefs.remove(stateKey);
+  }
+}

@@ -1,0 +1,367 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../data/models/showcase_post.dart';
+import '../../data/models/talent_category.dart';
+import '../../state/talenta_controller.dart';
+import '../../widgets/category_chip_bar.dart';
+import '../../widgets/empty_state_view.dart';
+import '../../widgets/gradient_banner.dart';
+import '../../widgets/monogram_avatar.dart';
+import '../../widgets/showcase_card.dart';
+import '../explore/talent_profile_screen.dart';
+import 'create_showcase_screen.dart';
+import 'showcase_detail_screen.dart';
+
+class ShowcaseFeedScreen extends StatefulWidget {
+  const ShowcaseFeedScreen({super.key});
+
+  @override
+  State<ShowcaseFeedScreen> createState() => _ShowcaseFeedScreenState();
+}
+
+class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
+  final TextEditingController _searchController = TextEditingController();
+  TalentCategory _selectedCategory = TalentCategory.all;
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<ShowcasePost> _filterPosts(TalentaController controller) {
+    final normalized = _query.trim().toLowerCase();
+    return controller.allPosts.where((post) {
+      if (_selectedCategory != TalentCategory.all &&
+          post.category != _selectedCategory) {
+        return false;
+      }
+      if (normalized.isEmpty) return true;
+      final author = controller.studentById(post.authorId);
+      final inTitle = post.title.toLowerCase().contains(normalized);
+      final inDesc = post.description.toLowerCase().contains(normalized);
+      final inAuthor = author.name.toLowerCase().contains(normalized);
+      final inTags = post.tags.any((t) => t.toLowerCase().contains(normalized));
+      return inTitle || inDesc || inAuthor || inTags;
+    }).toList();
+  }
+
+  void _openPost(ShowcasePost post) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ShowcaseDetailScreen(postId: post.id),
+      ),
+    );
+  }
+
+  void _openAuthor(String authorId) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TalentProfileScreen(studentId: authorId),
+      ),
+    );
+  }
+
+  void _openCreate() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const CreateShowcaseScreen(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = TalentaScope.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final filtered = _filterPosts(controller);
+    final featured = controller.featuredPosts;
+    final showSpotlight =
+        _query.trim().isEmpty &&
+        _selectedCategory == TalentCategory.all &&
+        featured.isNotEmpty;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            gradient: LinearGradient(
+                              colors: [scheme.primary, scheme.tertiary],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.auto_awesome_rounded,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Talenta',
+                                style: theme.textTheme.headlineSmall?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.6,
+                                ),
+                              ),
+                              Text(
+                                'Discover & celebrate campus talent',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: controller.themeMode == ThemeMode.dark
+                              ? 'Switch to light mode'
+                              : 'Switch to dark mode',
+                          onPressed: () {
+                            final isDark =
+                                Theme.of(context).brightness == Brightness.dark;
+                            controller.setThemeMode(
+                              isDark ? ThemeMode.light : ThemeMode.dark,
+                            );
+                          },
+                          icon: Icon(
+                            Theme.of(context).brightness == Brightness.dark
+                                ? Icons.light_mode_outlined
+                                : Icons.dark_mode_outlined,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: (value) => setState(() => _query = value),
+                      decoration: InputDecoration(
+                        hintText: 'Search showcases, creators, or #tags...',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        suffixIcon: _query.isNotEmpty
+                            ? IconButton(
+                                tooltip: 'Clear search',
+                                onPressed: () {
+                                  _searchController.clear();
+                                  setState(() => _query = '');
+                                },
+                                icon: const Icon(Icons.close_rounded),
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
+                ),
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: CategoryChipBar(
+                      selected: _selectedCategory,
+                      onSelected: (category) {
+                        setState(() => _selectedCategory = category);
+                      },
+                    ),
+                  ),
+                ),
+                if (showSpotlight) ...[
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+                      child: Row(
+                        children: [
+                          Text(
+                            'Spotlight',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            Icons.local_fire_department_rounded,
+                            size: 18,
+                            color: scheme.secondary,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: SizedBox(
+                      height: 162,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        itemCount: featured.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 12),
+                        itemBuilder: (context, index) {
+                          final post = featured[index];
+                          final author = controller.studentById(post.authorId);
+                          return SizedBox(
+                            width: 276,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(20),
+                              onTap: () => _openPost(post),
+                              child: GradientBanner(
+                                accentIndex: post.accentIndex,
+                                category: post.category,
+                                height: 162,
+                                borderRadius: BorderRadius.circular(20),
+                                badgeText: 'Top Pick',
+                                bottomWidget: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      post.title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w800,
+                                        height: 1.2,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      children: [
+                                        MonogramAvatar(
+                                          initials: author.initials,
+                                          accentIndex: author.accentIndex,
+                                          radius: 12,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: Text(
+                                            author.name,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: Colors.white.withValues(
+                                                alpha: 0.92,
+                                              ),
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 10),
+                    child: Row(
+                      children: [
+                        Text(
+                          _selectedCategory == TalentCategory.all
+                              ? 'Latest Showcases'
+                              : '${_selectedCategory.label} Showcases',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          '${filtered.length} ${filtered.length == 1 ? 'post' : 'posts'}',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (filtered.isEmpty)
+                  SliverToBoxAdapter(
+                    child: EmptyStateView(
+                      icon: Icons.search_off_rounded,
+                      title: 'No showcases match yet',
+                      message:
+                          'Try clearing your search filter or publish the first showcase in this category.',
+                      actionLabel: 'Post Talent',
+                      onAction: _openCreate,
+                    ),
+                  )
+                else
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
+                    sliver: SliverList.separated(
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 14),
+                      itemBuilder: (context, index) {
+                        final post = filtered[index];
+                        final author = controller.studentById(post.authorId);
+                        return ShowcaseCard(
+                          post: post,
+                          author: author,
+                          enableHero: true,
+                          isLiked: controller.isPostLiked(post.id),
+                          isBookmarked: controller.isPostBookmarked(post.id),
+                          likesCount: controller.likesCountFor(post),
+                          commentsCount: controller.commentsFor(post.id).length,
+                          onTap: () => _openPost(post),
+                          onAuthorTap: () => _openAuthor(author.id),
+                          onLike: () => controller.toggleLike(post.id),
+                          onBookmark: () {
+                            final wasSaved = controller.isPostBookmarked(
+                              post.id,
+                            );
+                            controller.toggleBookmark(post.id);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  wasSaved
+                                      ? 'Removed from Saved'
+                                      : 'Saved to your profile',
+                                ),
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

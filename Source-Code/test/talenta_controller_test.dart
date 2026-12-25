@@ -1,0 +1,88 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:talenta/data/models/talent_category.dart';
+import 'package:talenta/data/storage/local_storage.dart';
+import 'package:talenta/state/talenta_controller.dart';
+
+void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  test('initializes with seed data and supports like/bookmark toggles', () async {
+    final controller = TalentaController();
+    await controller.initialize();
+
+    expect(controller.allPosts, isNotEmpty);
+    expect(controller.students, isNotEmpty);
+    expect(controller.events, isNotEmpty);
+
+    final post = controller.allPosts.firstWhere((p) => p.id == 'p3');
+    final initialLikes = controller.likesCountFor(post);
+    expect(controller.isPostLiked('p3'), isFalse);
+
+    controller.toggleLike('p3');
+    expect(controller.isPostLiked('p3'), isTrue);
+    expect(controller.likesCountFor(post), initialLikes + 1);
+
+    controller.toggleBookmark('p3');
+    expect(controller.isPostBookmarked('p3'), isTrue);
+    expect(controller.bookmarkedPosts.any((p) => p.id == 'p3'), isTrue);
+  });
+
+  test('creates, comments on, and deletes a user showcase post', () async {
+    final controller = TalentaController();
+    await controller.initialize();
+
+    final created = controller.addShowcasePost(
+      title: 'Solar Campus Map',
+      description: 'Interactive offline map highlighting shaded study spots.',
+      category: TalentCategory.development,
+      tags: ['Flutter', 'Maps'],
+      accentIndex: 2,
+      projectLink: 'github.com/dharani/solar-map',
+    );
+
+    expect(controller.myPosts.any((p) => p.id == created.id), isTrue);
+
+    controller.addComment(postId: created.id, body: 'Looks awesome!');
+    expect(controller.commentsFor(created.id), hasLength(1));
+
+    controller.deletePost(created.id);
+    expect(controller.allPosts.any((p) => p.id == created.id), isFalse);
+  });
+
+  test('persists user changes, event registration, and theme mode', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final firstController = TalentaController(storage: LocalStorage(prefs: prefs));
+    await firstController.initialize();
+
+    firstController.toggleFollow('s2');
+    firstController.toggleEventRegistration('e2');
+    firstController.setThemeMode(ThemeMode.dark);
+    firstController.updateCurrentUser(
+      name: 'Dharani Kumar',
+      headline: 'Flutter Developer',
+      department: 'B.Sc IT',
+      year: 'Final Year',
+      bio: 'Shipping clean offline-first apps.',
+      skills: ['Flutter', 'Dart'],
+      primaryCategory: TalentCategory.design,
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    final reloaded = TalentaController(storage: LocalStorage(prefs: prefs));
+    await reloaded.initialize();
+
+    expect(reloaded.isStudentFollowed('s2'), isTrue);
+    expect(reloaded.isEventRegistered('e2'), isTrue);
+    expect(reloaded.themeMode, ThemeMode.dark);
+    expect(reloaded.currentUser.name, 'Dharani Kumar');
+    expect(reloaded.currentUser.primaryCategory, TalentCategory.design);
+
+    await reloaded.resetDemoData();
+    expect(reloaded.themeMode, ThemeMode.system);
+    expect(reloaded.currentUser.name, 'Dharani K');
+  });
+}
