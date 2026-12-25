@@ -148,7 +148,11 @@ void main() {
 
     await tester.tap(navTab('Explore'));
     await tester.pumpAndSettle();
-    expect(find.text('Explore Talents'), findsOneWidget);
+    expect(find.text('Explore Skills'), findsOneWidget);
+    await tester.tap(find.byTooltip('List view'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Mentors ('));
+    await tester.pumpAndSettle();
     expect(find.text('Aarav Menon'), findsOneWidget);
 
     await tester.tap(navTab('Create'));
