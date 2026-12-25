@@ -165,4 +165,25 @@ void main() {
     controller.cancelSkillRequest(sent.id);
     expect(controller.skillRequests.any((r) => r.id == sent.id), isFalse);
   });
+
+  test('includes Technology, Art, Music, Languages, Fitness, Business', () async {
+    final controller = TalentaController();
+    await controller.initialize();
+
+    final required = [
+      TalentCategory.technology,
+      TalentCategory.art,
+      TalentCategory.music,
+      TalentCategory.languages,
+      TalentCategory.fitness,
+      TalentCategory.business,
+    ];
+    for (final category in required) {
+      expect(
+        controller.allPosts.any((p) => p.category == category),
+        isTrue,
+        reason: 'Expected at least one showcase in ${category.label}',
+      );
+    }
+  });
 }

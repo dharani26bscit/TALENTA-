@@ -124,6 +124,48 @@ class SeedData {
       accentIndex: 7,
       isVerified: true,
     ),
+    StudentProfile(
+      id: 's8',
+      name: 'Kavya Krishnan',
+      headline: 'Polyglot Tutor & Public Speaker',
+      department: 'English Literature',
+      year: '3rd Year',
+      bio:
+          'Helping students build confidence in conversational Tamil, Japanese, French, and crisp presentation storytelling through weekly peer circles.',
+      skills: ['Japanese', 'French', 'Public Speaking', 'Translation'],
+      primaryCategory: TalentCategory.languages,
+      followersCount: 184,
+      accentIndex: 4,
+      isVerified: true,
+    ),
+    StudentProfile(
+      id: 's9',
+      name: 'Arjun Verma',
+      headline: 'Calisthenics Coach & Wellness Lead',
+      department: 'Physical Education',
+      year: 'Final Year',
+      bio:
+          'Hosting sunrise bodyweight mobility sessions, posture resets for hostel coders, and beginner-friendly 5K running plans.',
+      skills: ['Calisthenics', 'Mobility', 'HIIT', 'Nutrition Basics'],
+      primaryCategory: TalentCategory.fitness,
+      followersCount: 241,
+      accentIndex: 6,
+      isVerified: true,
+    ),
+    StudentProfile(
+      id: 's10',
+      name: 'Shreya Patel',
+      headline: 'Campus Founder & Pitch Strategist',
+      department: 'Business Administration',
+      year: '3rd Year',
+      bio:
+          'Advising student startups on lean validation, pricing models, sponsorship decks, and practical personal finance fundamentals.',
+      skills: ['Pitch Decks', 'Marketing', 'Finance', 'Product Strategy'],
+      primaryCategory: TalentCategory.business,
+      followersCount: 215,
+      accentIndex: 2,
+      isVerified: true,
+    ),
   ];
 
   static List<ShowcasePost> get posts {
@@ -232,6 +274,56 @@ class SeedData {
         accentIndex: 7,
         createdAt: now.subtract(const Duration(days: 8)),
         likesCount: 95,
+      ),
+      ShowcasePost(
+        id: 'p9',
+        authorId: 's3',
+        title: 'Cloud & Edge Tech Starter Kit',
+        description:
+            'A hands-on cheat sheet and weekend lab covering REST APIs, container basics, MQTT sensors, and deploying student side-projects smoothly.',
+        category: TalentCategory.technology,
+        tags: ['Technology', 'Cloud', 'APIs'],
+        accentIndex: 0,
+        createdAt: now.subtract(const Duration(hours: 14)),
+        likesCount: 109,
+        projectLink: 'github.com/karthik-bot/campus-tech-kit',
+        isFeatured: true,
+      ),
+      ShowcasePost(
+        id: 'p10',
+        authorId: 's8',
+        title: '30-Day Conversational Japanese Club',
+        description:
+            'Bite-sized hiragana flashcards, anime listening clubs, and 15-minute speaking pairs designed for complete beginners balancing semester classes.',
+        category: TalentCategory.languages,
+        tags: ['Japanese', 'Speaking', 'Languages'],
+        accentIndex: 4,
+        createdAt: now.subtract(const Duration(days: 1, hours: 12)),
+        likesCount: 88,
+      ),
+      ShowcasePost(
+        id: 'p11',
+        authorId: 's9',
+        title: '15-Minute Desk Mobility & Core Reset',
+        description:
+            'Zero-equipment routine crafted for students spending long hours coding or studying. Relieves shoulder tightness and boosts afternoon energy.',
+        category: TalentCategory.fitness,
+        tags: ['Fitness', 'Mobility', 'Wellness'],
+        accentIndex: 6,
+        createdAt: now.subtract(const Duration(days: 2, hours: 6)),
+        likesCount: 131,
+      ),
+      ShowcasePost(
+        id: 'p12',
+        authorId: 's10',
+        title: 'Zero-to-One Student Pitch Playbook',
+        description:
+            'Reusable 10-slide pitch deck template, market sizing framework, and sponsor outreach scripts refined across four inter-college startup finals.',
+        category: TalentCategory.business,
+        tags: ['Business', 'Startups', 'Pitching'],
+        accentIndex: 2,
+        createdAt: now.subtract(const Duration(days: 3, hours: 5)),
+        likesCount: 104,
       ),
     ];
   }
