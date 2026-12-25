@@ -100,23 +100,8 @@ class TalentaController extends ChangeNotifier {
 
   Future<void> initialize() async {
     final snapshot = await _storage.load();
-    final hasSavedData =
-        snapshot.currentUser != null ||
-        snapshot.customPosts.isNotEmpty ||
-        snapshot.deletedPostIds.isNotEmpty ||
-        snapshot.likedPostIds.isNotEmpty ||
-        snapshot.bookmarkedPostIds.isNotEmpty ||
-        snapshot.followedStudentIds.isNotEmpty ||
-        snapshot.registeredEventIds.isNotEmpty ||
-        snapshot.customComments.isNotEmpty ||
-        snapshot.themeMode != ThemeMode.system ||
-        snapshot.isAuthenticated ||
-        snapshot.registeredAccounts.isNotEmpty ||
-        snapshot.skillRequests.isNotEmpty ||
-        snapshot.chatMessages.isNotEmpty ||
-        snapshot.readNotificationIds.isNotEmpty;
 
-    if (hasSavedData) {
+    if (snapshot != null) {
       _currentUser = snapshot.currentUser ?? SeedData.defaultCurrentUser;
       _customPosts = List<ShowcasePost>.from(snapshot.customPosts);
       _deletedPostIds = Set<String>.from(snapshot.deletedPostIds);
@@ -136,15 +121,13 @@ class TalentaController extends ChangeNotifier {
       )) {
         _registeredAccounts.insert(0, _demoAccount);
       }
-      _skillRequests = snapshot.skillRequests.isEmpty
-          ? List<SkillRequest>.from(SeedData.requests)
-          : List<SkillRequest>.from(snapshot.skillRequests);
-      _chatMessages = snapshot.chatMessages.isEmpty
-          ? List<ChatMessage>.from(SeedData.chatMessages)
-          : List<ChatMessage>.from(snapshot.chatMessages);
-      if (snapshot.readNotificationIds.isNotEmpty) {
-        _readNotificationIds = Set<String>.from(snapshot.readNotificationIds);
+      if (snapshot.hasSkillRequests) {
+        _skillRequests = List<SkillRequest>.from(snapshot.skillRequests);
       }
+      if (snapshot.hasChatMessages) {
+        _chatMessages = List<ChatMessage>.from(snapshot.chatMessages);
+      }
+      _readNotificationIds = Set<String>.from(snapshot.readNotificationIds);
     }
 
     _isLoaded = true;

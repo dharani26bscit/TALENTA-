@@ -27,6 +27,8 @@ class PersistedTalentaState {
     this.skillRequests = const [],
     this.chatMessages = const [],
     this.readNotificationIds = const {},
+    this.hasSkillRequests = false,
+    this.hasChatMessages = false,
   });
 
   final StudentProfile? currentUser;
@@ -44,6 +46,8 @@ class PersistedTalentaState {
   final List<SkillRequest> skillRequests;
   final List<ChatMessage> chatMessages;
   final Set<String> readNotificationIds;
+  final bool hasSkillRequests;
+  final bool hasChatMessages;
 
   Map<String, dynamic> toJson() {
     return {
@@ -117,6 +121,8 @@ class PersistedTalentaState {
           (json['readNotificationIds'] as List<dynamic>? ?? const [])
               .map((e) => e.toString())
               .toSet(),
+      hasSkillRequests: json.containsKey('skillRequests'),
+      hasChatMessages: json.containsKey('chatMessages'),
     );
   }
 
@@ -139,11 +145,11 @@ class LocalStorage {
     return _prefs ??= await SharedPreferences.getInstance();
   }
 
-  Future<PersistedTalentaState> load() async {
+  Future<PersistedTalentaState?> load() async {
     final prefs = await _ensurePrefs();
     final raw = prefs.getString(stateKey);
     if (raw == null || raw.isEmpty) {
-      return const PersistedTalentaState();
+      return null;
     }
 
     try {
@@ -154,7 +160,7 @@ class LocalStorage {
     } catch (_) {
       // Fall back to clean seed state if local snapshot is corrupted.
     }
-    return const PersistedTalentaState();
+    return null;
   }
 
   Future<void> save(PersistedTalentaState state) async {

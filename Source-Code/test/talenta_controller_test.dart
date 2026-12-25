@@ -285,4 +285,76 @@ void main() {
     expect(reloaded.unreadNotificationsCount, 0);
     expect(afterOne, greaterThanOrEqualTo(0));
   });
+
+  test(
+    'persists profiles, favorites, skill offers, and requests after restart',
+    () async {
+      final prefs = await SharedPreferences.getInstance();
+      final app1 = TalentaController(storage: LocalStorage(prefs: prefs));
+      await app1.initialize();
+
+      // Update profile
+      app1.updateCurrentUser(
+        name: 'Dharani Persist',
+        headline: 'Full-Stack Learner',
+        department: 'B.Sc IT',
+        year: 'Final Year',
+        bio: 'Saved across restarts!',
+        skills: ['Flutter', 'Dart'],
+        learningSkills: ['Rust', 'French'],
+        primaryCategory: TalentCategory.technology,
+      );
+
+      // Save favorite (clear seed favorite p2 and add p9)
+      app1.toggleBookmark('p2');
+      app1.toggleBookmark('p9');
+
+      // Offer a skill
+      final offer = app1.addShowcasePost(
+        title: 'Offline State Mastery',
+        description: 'Persist local state cleanly without a backend.',
+        category: TalentCategory.technology,
+        tags: ['Offline', 'Storage'],
+        accentIndex: 1,
+      );
+
+      // Send a request and update an incoming request status
+      final req = app1.sendSkillRequest(
+        studentId: 's8',
+        skillTopic: 'French Basics (Online Video Call)',
+        message: 'Would love a quick 20-minute intro!',
+        category: TalentCategory.languages,
+      );
+      app1.updateRequestStatus('r1', RequestStatus.completed);
+
+      await Future<void>.delayed(Duration.zero);
+
+      // Simulate full app restart with fresh controller instance
+      final app2 = TalentaController(storage: LocalStorage(prefs: prefs));
+      await app2.initialize();
+
+      expect(app2.currentUser.name, 'Dharani Persist');
+      expect(app2.currentUser.bio, 'Saved across restarts!');
+      expect(app2.currentUser.skills, ['Flutter', 'Dart']);
+      expect(app2.currentUser.learningSkills, ['Rust', 'French']);
+      expect(app2.isPostBookmarked('p2'), isFalse);
+      expect(app2.isPostBookmarked('p9'), isTrue);
+      expect(app2.myPosts.any((p) => p.id == offer.id), isTrue);
+      expect(app2.skillRequests.any((r) => r.id == req.id), isTrue);
+      expect(
+        app2.skillRequests.firstWhere((r) => r.id == 'r1').status,
+        RequestStatus.completed,
+      );
+
+      // Edge case: removing ALL requests stays empty after restart
+      for (final existing in List.of(app2.skillRequests)) {
+        app2.cancelSkillRequest(existing.id);
+      }
+      await Future<void>.delayed(Duration.zero);
+
+      final app3 = TalentaController(storage: LocalStorage(prefs: prefs));
+      await app3.initialize();
+      expect(app3.skillRequests, isEmpty);
+    },
+  );
 }
