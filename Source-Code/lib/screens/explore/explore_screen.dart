@@ -743,19 +743,26 @@ class _CompactSkillGridCard extends StatelessWidget {
                       ),
                     ),
                     Material(
-                      color: Colors.black.withValues(alpha: 0.28),
+                      color: isBookmarked
+                          ? const Color(0xFFEF4444).withValues(alpha: 0.9)
+                          : Colors.black.withValues(alpha: 0.30),
                       shape: const CircleBorder(),
                       child: InkWell(
                         customBorder: const CircleBorder(),
                         onTap: onBookmark,
-                        child: Padding(
-                          padding: const EdgeInsets.all(5),
-                          child: Icon(
-                            isBookmarked
-                                ? Icons.bookmark_rounded
-                                : Icons.bookmark_border_rounded,
-                            size: 15,
-                            color: Colors.white,
+                        child: Tooltip(
+                          message: isBookmarked
+                              ? 'Remove from favorites'
+                              : 'Save to favorites',
+                          child: Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Icon(
+                              isBookmarked
+                                  ? Icons.favorite_rounded
+                                  : Icons.favorite_border_rounded,
+                              size: 15,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),

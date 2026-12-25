@@ -11,6 +11,7 @@ import '../../widgets/monogram_avatar.dart';
 import '../../widgets/showcase_card.dart';
 import '../events/events_screen.dart';
 import '../explore/talent_profile_screen.dart';
+import '../profile/saved_skills_screen.dart';
 import 'create_showcase_screen.dart';
 import 'showcase_detail_screen.dart';
 
@@ -148,6 +149,27 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                               ),
                             ],
                           ),
+                        ),
+                        IconButton(
+                          tooltip: 'Saved skills',
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => SavedSkillsScreen(
+                                  onExploreSkills: () =>
+                                      widget.onNavigateTab?.call(1),
+                                ),
+                              ),
+                            );
+                          },
+                          icon: controller.bookmarkedPosts.isNotEmpty
+                              ? Badge.count(
+                                  count: controller.bookmarkedPosts.length,
+                                  child: const Icon(
+                                    Icons.bookmark_border_rounded,
+                                  ),
+                                )
+                              : const Icon(Icons.bookmark_border_rounded),
                         ),
                         IconButton(
                           tooltip: controller.themeMode == ThemeMode.dark

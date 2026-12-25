@@ -10,6 +10,7 @@ import 'package:talenta/screens/events/events_screen.dart';
 import 'package:talenta/screens/explore/explore_screen.dart';
 import 'package:talenta/screens/profile/edit_profile_sheet.dart';
 import 'package:talenta/screens/profile/profile_screen.dart';
+import 'package:talenta/screens/profile/saved_skills_screen.dart';
 import 'package:talenta/screens/requests/requests_screen.dart';
 import 'package:talenta/screens/showcase/create_showcase_screen.dart';
 import 'package:talenta/screens/showcase/showcase_detail_screen.dart';
@@ -544,5 +545,25 @@ void main() {
       ),
       isTrue,
     );
+  });
+
+  testWidgets('opens Saved Skills page from Home and removes a saved skill', (
+    WidgetTester tester,
+  ) async {
+    final controller = await pumpTalenta(tester);
+    expect(controller.bookmarkedPosts, isNotEmpty);
+    final savedTitle = controller.bookmarkedPosts.first.title;
+
+    await tester.tap(find.byTooltip('Saved skills'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SavedSkillsScreen), findsOneWidget);
+    expect(find.text(savedTitle), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Remove from favorites'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No saved skills yet'), findsOneWidget);
+    expect(controller.bookmarkedPosts, isEmpty);
   });
 }

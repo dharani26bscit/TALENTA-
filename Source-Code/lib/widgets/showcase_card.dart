@@ -263,12 +263,14 @@ class ShowcaseCard extends StatelessWidget {
                   ),
                   const Spacer(),
                   IconButton.filledTonal(
-                    tooltip: isBookmarked ? 'Remove bookmark' : 'Save showcase',
+                    tooltip: isBookmarked
+                        ? 'Remove from favorites'
+                        : 'Save to favorites',
                     visualDensity: VisualDensity.compact,
                     onPressed: onBookmark,
                     style: IconButton.styleFrom(
                       backgroundColor: isBookmarked
-                          ? scheme.primaryContainer
+                          ? const Color(0xFFEF4444).withValues(alpha: 0.14)
                           : scheme.surfaceContainerHighest.withValues(
                               alpha: 0.5,
                             ),
@@ -279,7 +281,7 @@ class ShowcaseCard extends StatelessWidget {
                           : Icons.bookmark_border_rounded,
                       size: 19,
                       color: isBookmarked
-                          ? scheme.primary
+                          ? const Color(0xFFEF4444)
                           : scheme.onSurfaceVariant,
                     ),
                   ),

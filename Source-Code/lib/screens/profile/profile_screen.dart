@@ -11,6 +11,7 @@ import '../explore/talent_profile_screen.dart';
 import '../showcase/create_showcase_screen.dart';
 import '../showcase/showcase_detail_screen.dart';
 import 'edit_profile_sheet.dart';
+import 'saved_skills_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -138,6 +139,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 controller.setThemeMode(ThemeMode.light);
                               case 'dark':
                                 controller.setThemeMode(ThemeMode.dark);
+                              case 'saved':
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const SavedSkillsScreen(),
+                                  ),
+                                );
                               case 'reset':
                                 _confirmReset(controller);
                               case 'logout':
@@ -158,6 +165,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               child: Text('Theme: Dark'),
                             ),
                             const PopupMenuDivider(),
+                            const PopupMenuItem(
+                              value: 'saved',
+                              child: Text('Saved skills'),
+                            ),
                             const PopupMenuItem(
                               value: 'reset',
                               child: Text('Reset demo data'),
