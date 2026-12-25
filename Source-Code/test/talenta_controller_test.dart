@@ -267,4 +267,22 @@ void main() {
       isTrue,
     );
   });
+
+  test('tracks demo notifications and marks them read persistently', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final controller = TalentaController(storage: LocalStorage(prefs: prefs));
+    await controller.initialize();
+
+    expect(controller.unreadNotificationsCount, greaterThanOrEqualTo(1));
+    controller.markNotificationRead('n1');
+    final afterOne = controller.unreadNotificationsCount;
+    controller.markAllNotificationsRead();
+    expect(controller.unreadNotificationsCount, 0);
+
+    await Future<void>.delayed(Duration.zero);
+    final reloaded = TalentaController(storage: LocalStorage(prefs: prefs));
+    await reloaded.initialize();
+    expect(reloaded.unreadNotificationsCount, 0);
+    expect(afterOne, greaterThanOrEqualTo(0));
+  });
 }

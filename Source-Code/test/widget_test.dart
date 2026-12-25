@@ -8,6 +8,7 @@ import 'package:talenta/screens/auth/login_screen.dart';
 import 'package:talenta/screens/auth/signup_screen.dart';
 import 'package:talenta/screens/events/events_screen.dart';
 import 'package:talenta/screens/explore/explore_screen.dart';
+import 'package:talenta/screens/notifications/notifications_screen.dart';
 import 'package:talenta/screens/profile/edit_profile_sheet.dart';
 import 'package:talenta/screens/profile/profile_screen.dart';
 import 'package:talenta/screens/profile/saved_skills_screen.dart';
@@ -565,5 +566,23 @@ void main() {
 
     expect(find.text('No saved skills yet'), findsOneWidget);
     expect(controller.bookmarkedPosts, isEmpty);
+  });
+
+  testWidgets('opens Notifications screen and marks all read', (
+    WidgetTester tester,
+  ) async {
+    final controller = await pumpTalenta(tester);
+    expect(controller.unreadNotificationsCount, greaterThan(0));
+
+    await tester.tap(find.byTooltip('Notifications'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(NotificationsScreen), findsOneWidget);
+    expect(find.text('New skill swap request'), findsOneWidget);
+    expect(find.text('Request accepted!'), findsOneWidget);
+
+    await tester.tap(find.text('Mark all read'));
+    await tester.pumpAndSettle();
+    expect(controller.unreadNotificationsCount, 0);
   });
 }

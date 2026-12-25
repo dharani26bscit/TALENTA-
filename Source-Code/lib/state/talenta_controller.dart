@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/models/app_notification.dart';
 import '../data/models/auth_account.dart';
 import '../data/models/chat_message.dart';
 import '../data/models/showcase_comment.dart';
@@ -47,6 +48,8 @@ class TalentaController extends ChangeNotifier {
   List<AuthAccount> _registeredAccounts = [];
   List<SkillRequest> _skillRequests = [];
   List<ChatMessage> _chatMessages = [];
+  late List<AppNotification> _seedNotifications;
+  Set<String> _readNotificationIds = {};
 
   bool _isLoaded = false;
 
@@ -88,6 +91,11 @@ class TalentaController extends ChangeNotifier {
     _registeredAccounts = [_demoAccount];
     _skillRequests = List<SkillRequest>.from(SeedData.requests);
     _chatMessages = List<ChatMessage>.from(SeedData.chatMessages);
+    _seedNotifications = SeedData.notifications;
+    _readNotificationIds = {
+      for (final n in _seedNotifications)
+        if (n.isRead) n.id,
+    };
   }
 
   Future<void> initialize() async {
@@ -105,7 +113,8 @@ class TalentaController extends ChangeNotifier {
         snapshot.isAuthenticated ||
         snapshot.registeredAccounts.isNotEmpty ||
         snapshot.skillRequests.isNotEmpty ||
-        snapshot.chatMessages.isNotEmpty;
+        snapshot.chatMessages.isNotEmpty ||
+        snapshot.readNotificationIds.isNotEmpty;
 
     if (hasSavedData) {
       _currentUser = snapshot.currentUser ?? SeedData.defaultCurrentUser;
@@ -133,6 +142,9 @@ class TalentaController extends ChangeNotifier {
       _chatMessages = snapshot.chatMessages.isEmpty
           ? List<ChatMessage>.from(SeedData.chatMessages)
           : List<ChatMessage>.from(snapshot.chatMessages);
+      if (snapshot.readNotificationIds.isNotEmpty) {
+        _readNotificationIds = Set<String>.from(snapshot.readNotificationIds);
+      }
     }
 
     _isLoaded = true;
@@ -156,8 +168,42 @@ class TalentaController extends ChangeNotifier {
         registeredAccounts: _registeredAccounts,
         skillRequests: _skillRequests,
         chatMessages: _chatMessages,
+        readNotificationIds: _readNotificationIds,
       ),
     );
+  }
+
+  // --- Demo Notifications ---
+
+  List<AppNotification> get notifications {
+    final items = _seedNotifications
+        .map((n) => n.copyWith(isRead: _readNotificationIds.contains(n.id)))
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return items;
+  }
+
+  int get unreadNotificationsCount =>
+      notifications.where((n) => !n.isRead).length;
+
+  void markNotificationRead(String id) {
+    if (_readNotificationIds.add(id)) {
+      notifyListeners();
+      _persist();
+    }
+  }
+
+  void markAllNotificationsRead() {
+    var changed = false;
+    for (final n in _seedNotifications) {
+      if (_readNotificationIds.add(n.id)) {
+        changed = true;
+      }
+    }
+    if (changed) {
+      notifyListeners();
+      _persist();
+    }
   }
 
   // --- Local Demo Chat ---

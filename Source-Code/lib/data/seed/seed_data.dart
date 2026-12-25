@@ -1,3 +1,4 @@
+import '../models/app_notification.dart';
 import '../models/chat_message.dart';
 import '../models/showcase_comment.dart';
 import '../models/showcase_post.dart';
@@ -620,6 +621,69 @@ class SeedData {
         text: 'Great pitch run! Let me know if you want another slide review.',
         isFromMe: false,
         sentAt: now.subtract(const Duration(days: 2)),
+      ),
+    ];
+  }
+
+  static List<AppNotification> get notifications {
+    final now = DateTime.now();
+    return [
+      AppNotification(
+        id: 'n1',
+        type: NotificationType.request,
+        title: 'New skill swap request',
+        body: 'Aarav Menon wants to swap Figma reviews for Flutter UI Animations.',
+        studentId: 's1',
+        relatedTopic: 'Flutter UI Animations',
+        createdAt: now.subtract(const Duration(minutes: 42)),
+      ),
+      AppNotification(
+        id: 'n2',
+        type: NotificationType.accepted,
+        title: 'Request accepted!',
+        body: 'Kavya Krishnan accepted your Japanese Speaking Practice request.',
+        studentId: 's8',
+        relatedTopic: 'Japanese Speaking Practice',
+        createdAt: now.subtract(const Duration(hours: 3)),
+      ),
+      AppNotification(
+        id: 'n3',
+        type: NotificationType.request,
+        title: 'Buildathon collab invite',
+        body: 'Vikram Iyer invited you to pair up on On-Device AI Integration.',
+        studentId: 's5',
+        relatedTopic: 'On-Device AI Integration',
+        createdAt: now.subtract(const Duration(hours: 7)),
+      ),
+      AppNotification(
+        id: 'n4',
+        type: NotificationType.accepted,
+        title: 'Skill collaboration started',
+        body: 'Karthik Rajan is ready to work on ESP32 Bluetooth Telemetry.',
+        studentId: 's3',
+        relatedTopic: 'ESP32 Bluetooth Telemetry',
+        createdAt: now.subtract(const Duration(days: 1, hours: 2)),
+        isRead: true,
+      ),
+      AppNotification(
+        id: 'n5',
+        type: NotificationType.completed,
+        title: 'Exchange completed',
+        body: 'Your Startup Pitch Deck Review exchange with Shreya Patel is complete!',
+        studentId: 's10',
+        relatedTopic: 'Startup Pitch Deck Review',
+        createdAt: now.subtract(const Duration(days: 2)),
+        isRead: true,
+      ),
+      AppNotification(
+        id: 'n6',
+        type: NotificationType.completed,
+        title: 'Exchange completed',
+        body: 'Botanical Sketching Basics with Nandini Rao has been marked completed.',
+        studentId: 's6',
+        relatedTopic: 'Botanical Sketching Basics',
+        createdAt: now.subtract(const Duration(days: 4)),
+        isRead: true,
       ),
     ];
   }

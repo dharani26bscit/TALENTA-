@@ -26,6 +26,7 @@ class PersistedTalentaState {
     this.registeredAccounts = const [],
     this.skillRequests = const [],
     this.chatMessages = const [],
+    this.readNotificationIds = const {},
   });
 
   final StudentProfile? currentUser;
@@ -42,6 +43,7 @@ class PersistedTalentaState {
   final List<AuthAccount> registeredAccounts;
   final List<SkillRequest> skillRequests;
   final List<ChatMessage> chatMessages;
+  final Set<String> readNotificationIds;
 
   Map<String, dynamic> toJson() {
     return {
@@ -59,6 +61,7 @@ class PersistedTalentaState {
       'registeredAccounts': registeredAccounts.map((a) => a.toJson()).toList(),
       'skillRequests': skillRequests.map((r) => r.toJson()).toList(),
       'chatMessages': chatMessages.map((m) => m.toJson()).toList(),
+      'readNotificationIds': readNotificationIds.toList(),
     };
   }
 
@@ -110,6 +113,10 @@ class PersistedTalentaState {
           .whereType<Map<String, dynamic>>()
           .map(ChatMessage.fromJson)
           .toList(),
+      readNotificationIds:
+          (json['readNotificationIds'] as List<dynamic>? ?? const [])
+              .map((e) => e.toString())
+              .toSet(),
     );
   }
 

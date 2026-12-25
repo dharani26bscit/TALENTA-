@@ -11,6 +11,7 @@ import '../../widgets/monogram_avatar.dart';
 import '../../widgets/showcase_card.dart';
 import '../events/events_screen.dart';
 import '../explore/talent_profile_screen.dart';
+import '../notifications/notifications_screen.dart';
 import '../profile/saved_skills_screen.dart';
 import 'create_showcase_screen.dart';
 import 'showcase_detail_screen.dart';
@@ -149,6 +150,24 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                               ),
                             ],
                           ),
+                        ),
+                        IconButton(
+                          tooltip: 'Notifications',
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const NotificationsScreen(),
+                              ),
+                            );
+                          },
+                          icon: controller.unreadNotificationsCount > 0
+                              ? Badge.count(
+                                  count: controller.unreadNotificationsCount,
+                                  child: const Icon(
+                                    Icons.notifications_outlined,
+                                  ),
+                                )
+                              : const Icon(Icons.notifications_outlined),
                         ),
                         IconButton(
                           tooltip: 'Saved skills',
