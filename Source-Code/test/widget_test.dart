@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:talenta/app.dart';
 import 'package:talenta/screens/auth/auth_screen.dart';
 import 'package:talenta/screens/chat/chat_screen.dart';
+import 'package:talenta/screens/dashboard/dashboard_screen.dart';
 import 'package:talenta/screens/auth/login_screen.dart';
 import 'package:talenta/screens/auth/signup_screen.dart';
 import 'package:talenta/screens/events/events_screen.dart';
@@ -584,5 +585,21 @@ void main() {
     await tester.tap(find.text('Mark all read'));
     await tester.pumpAndSettle();
     expect(controller.unreadNotificationsCount, 0);
+  });
+
+  testWidgets('opens Dashboard showing all 4 live KPI metrics', (
+    WidgetTester tester,
+  ) async {
+    await pumpTalenta(tester);
+
+    await tester.tap(find.text('Dashboard'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DashboardScreen), findsOneWidget);
+    expect(find.text('Skills Offered'), findsOneWidget);
+    expect(find.text('Skills Learning'), findsOneWidget);
+    expect(find.text('Active Requests'), findsWidgets);
+    expect(find.text('Completed Exchanges'), findsWidgets);
+    expect(find.text('Exchange Progress'), findsOneWidget);
   });
 }

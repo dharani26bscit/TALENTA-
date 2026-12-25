@@ -6,6 +6,7 @@ import '../../widgets/empty_state_view.dart';
 import '../../widgets/event_card.dart';
 import '../../widgets/monogram_avatar.dart';
 import '../../widgets/showcase_card.dart';
+import '../dashboard/dashboard_screen.dart';
 import '../events/event_detail_screen.dart';
 import '../explore/talent_profile_screen.dart';
 import '../showcase/create_showcase_screen.dart';
@@ -139,6 +140,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 controller.setThemeMode(ThemeMode.light);
                               case 'dark':
                                 controller.setThemeMode(ThemeMode.dark);
+                              case 'dashboard':
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const DashboardScreen(),
+                                  ),
+                                );
                               case 'saved':
                                 Navigator.of(context).push(
                                   MaterialPageRoute<void>(
@@ -165,6 +172,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               child: Text('Theme: Dark'),
                             ),
                             const PopupMenuDivider(),
+                            const PopupMenuItem(
+                              value: 'dashboard',
+                              child: Text('Dashboard'),
+                            ),
                             const PopupMenuItem(
                               value: 'saved',
                               child: Text('Saved skills'),
