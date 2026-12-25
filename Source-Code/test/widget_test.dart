@@ -75,7 +75,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(controller.isAuthenticated, isTrue);
-    expect(find.text('Latest Showcases'), findsOneWidget);
+    expect(find.text('Spotlight'), findsOneWidget);
   });
 
   testWidgets('switches to Sign Up, creates account, and navigates home', (
@@ -120,7 +120,7 @@ void main() {
 
     expect(controller.isAuthenticated, isTrue);
     expect(controller.currentUser.name, 'Ananya Rao');
-    expect(find.text('Latest Showcases'), findsOneWidget);
+    expect(find.text('Spotlight'), findsOneWidget);
   });
 
   testWidgets('renders showcase feed and navigates across all 4 tabs', (
@@ -130,19 +130,34 @@ void main() {
 
     expect(find.text('Talenta'), findsOneWidget);
     expect(find.text('Post Talent'), findsOneWidget);
-    expect(find.text('Latest Showcases'), findsOneWidget);
+    expect(find.text('Spotlight'), findsOneWidget);
 
-    await tester.tap(find.text('Explore'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Explore'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Explore Talents'), findsOneWidget);
     expect(find.text('Aarav Menon'), findsOneWidget);
 
-    await tester.tap(find.text('Events'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Events'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Campus Events'), findsOneWidget);
     expect(find.text('Talenta Buildathon 2027'), findsOneWidget);
 
-    await tester.tap(find.text('Profile'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Profile'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.text('My Portfolio'), findsOneWidget);
     expect(find.text('Dharani K'), findsOneWidget);
@@ -198,7 +213,13 @@ void main() {
       controller.allPosts.any((p) => p.title == 'Campus Audio Atlas'),
       isTrue,
     );
-    expect(find.text('Campus Audio Atlas'), findsWidgets);
+    final createdTitle = find.text('Campus Audio Atlas');
+    await tester.scrollUntilVisible(
+      createdTitle,
+      250,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(createdTitle, findsWidgets);
   });
 
   testWidgets('registers for an event, toggles dark theme, and signs out', (
@@ -206,7 +227,12 @@ void main() {
   ) async {
     final controller = await pumpTalenta(tester);
 
-    await tester.tap(find.text('Events'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Events'),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(controller.isEventRegistered('e2'), isFalse);

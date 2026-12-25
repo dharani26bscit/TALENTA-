@@ -181,7 +181,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Container(
-                            height: 76,
+                            height: 92,
                             width: double.infinity,
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
@@ -189,6 +189,38 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
+                            ),
+                            child: Stack(
+                              children: [
+                                Positioned(
+                                  right: -20,
+                                  top: -26,
+                                  child: Container(
+                                    width: 112,
+                                    height: 112,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.16,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                Positioned(
+                                  left: 24,
+                                  bottom: -36,
+                                  child: Container(
+                                    width: 84,
+                                    height: 84,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Colors.white.withValues(
+                                        alpha: 0.10,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                           Padding(
@@ -259,6 +291,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     color: scheme.onSurfaceVariant,
                                   ),
                                 ),
+                                if (controller.activeEmail != null) ...[
+                                  const SizedBox(height: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: scheme.primaryContainer.withValues(
+                                        alpha: 0.5,
+                                      ),
+                                      borderRadius: BorderRadius.circular(999),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.mail_outline_rounded,
+                                          size: 13,
+                                          color: scheme.primary,
+                                        ),
+                                        const SizedBox(width: 5),
+                                        Text(
+                                          controller.activeEmail!,
+                                          style: theme.textTheme.labelSmall
+                                              ?.copyWith(
+                                                color: scheme.primary,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
                                 const SizedBox(height: 10),
                                 Text(
                                   user.bio,
@@ -424,7 +490,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
       return [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 36),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 112),
           sliver: SliverList.separated(
             itemCount: posts.length,
             separatorBuilder: (_, _) => const SizedBox(height: 14),
@@ -471,7 +537,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
       return [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 36),
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 112),
           sliver: SliverList.separated(
             itemCount: posts.length,
             separatorBuilder: (_, _) => const SizedBox(height: 14),

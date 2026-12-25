@@ -61,7 +61,22 @@ class GradientBanner extends StatelessWidget {
                 height: height * 0.72,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.black.withValues(alpha: 0.10),
+                  color: Colors.black.withValues(alpha: 0.12),
+                ),
+              ),
+            ),
+            Positioned(
+              right: height * 0.34,
+              top: height * 0.2,
+              child: Container(
+                width: height * 0.26,
+                height: height * 0.26,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    width: 1.5,
+                  ),
                 ),
               ),
             ),
@@ -71,7 +86,21 @@ class GradientBanner extends StatelessWidget {
               child: Icon(
                 category.icon,
                 size: height * 0.48,
-                color: Colors.white.withValues(alpha: 0.22),
+                color: Colors.white.withValues(alpha: 0.20),
+              ),
+            ),
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.26),
+                    ],
+                  ),
+                ),
               ),
             ),
             Padding(

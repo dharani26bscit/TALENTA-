@@ -168,25 +168,39 @@ class ShowcaseCard extends StatelessWidget {
                     color: isLiked
                         ? const Color(0xFFEF4444)
                         : scheme.onSurfaceVariant,
+                    backgroundColor: isLiked
+                        ? const Color(0xFFEF4444).withValues(alpha: 0.12)
+                        : scheme.primaryContainer.withValues(alpha: 0.35),
                     label: '$likesCount',
                     onTap: onLike,
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: 10),
                   _ActionButton(
                     icon: Icons.chat_bubble_outline_rounded,
                     color: scheme.onSurfaceVariant,
+                    backgroundColor: scheme.primaryContainer.withValues(
+                      alpha: 0.35,
+                    ),
                     label: '$commentsCount',
                     onTap: onTap,
                   ),
                   const Spacer(),
-                  IconButton(
+                  IconButton.filledTonal(
                     tooltip: isBookmarked ? 'Remove bookmark' : 'Save showcase',
                     visualDensity: VisualDensity.compact,
                     onPressed: onBookmark,
+                    style: IconButton.styleFrom(
+                      backgroundColor: isBookmarked
+                          ? scheme.primaryContainer
+                          : scheme.surfaceContainerHighest.withValues(
+                              alpha: 0.5,
+                            ),
+                    ),
                     icon: Icon(
                       isBookmarked
                           ? Icons.bookmark_rounded
                           : Icons.bookmark_border_rounded,
+                      size: 19,
                       color: isBookmarked
                           ? scheme.primary
                           : scheme.onSurfaceVariant,
@@ -206,35 +220,41 @@ class _ActionButton extends StatelessWidget {
   const _ActionButton({
     required this.icon,
     required this.color,
+    required this.backgroundColor,
     required this.label,
     required this.onTap,
   });
 
   final IconData icon;
   final Color color;
+  final Color backgroundColor;
   final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
+    return Material(
+      color: backgroundColor,
       borderRadius: BorderRadius.circular(999),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-        child: Row(
-          children: [
-            Icon(icon, size: 19, color: color),
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-                color: color,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Row(
+            children: [
+              Icon(icon, size: 17, color: color),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
