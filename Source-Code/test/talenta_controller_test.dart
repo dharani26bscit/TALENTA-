@@ -154,6 +154,22 @@ void main() {
     controller.updateRequestStatus('r1', RequestStatus.accepted);
     expect(controller.pendingIncomingRequestsCount, initialPending - 1);
 
+    controller.updateRequestStatus('r1', RequestStatus.completed);
+    expect(
+      controller.skillRequests
+          .firstWhere((r) => r.id == 'r1')
+          .status,
+      RequestStatus.completed,
+    );
+
+    controller.updateRequestStatus('r2', RequestStatus.rejected);
+    expect(
+      controller.skillRequests
+          .firstWhere((r) => r.id == 'r2')
+          .status,
+      RequestStatus.rejected,
+    );
+
     final sent = controller.sendSkillRequest(
       studentId: 's2',
       skillTopic: 'Songwriting Workshop',

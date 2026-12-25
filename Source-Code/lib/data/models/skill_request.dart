@@ -1,6 +1,6 @@
 import 'talent_category.dart';
 
-enum RequestStatus { pending, accepted, declined }
+enum RequestStatus { pending, accepted, rejected, completed }
 
 enum RequestDirection { incoming, sent }
 
@@ -54,6 +54,14 @@ class SkillRequest {
   }
 
   factory SkillRequest.fromJson(Map<String, dynamic> json) {
+    final rawStatus = json['status'] as String?;
+    final parsedStatus = rawStatus == 'declined'
+        ? RequestStatus.rejected
+        : RequestStatus.values.firstWhere(
+            (s) => s.name == rawStatus,
+            orElse: () => RequestStatus.pending,
+          );
+
     return SkillRequest(
       id: json['id'] as String? ?? '',
       studentId: json['studentId'] as String? ?? 's1',
@@ -67,10 +75,7 @@ class SkillRequest {
       createdAt:
           DateTime.tryParse(json['createdAt'] as String? ?? '') ??
           DateTime.now(),
-      status: RequestStatus.values.firstWhere(
-        (s) => s.name == json['status'],
-        orElse: () => RequestStatus.pending,
-      ),
+      status: parsedStatus,
     );
   }
 }

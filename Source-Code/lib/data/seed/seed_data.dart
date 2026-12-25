@@ -497,7 +497,7 @@ class SeedData {
         skillTopic: 'On-Device AI Integration',
         message:
             'Want to pair up for Talenta Buildathon and connect SignBridge TFLite models to a Flutter frontend?',
-        category: TalentCategory.aiMl,
+        category: TalentCategory.technology,
         direction: RequestDirection.incoming,
         createdAt: now.subtract(const Duration(hours: 8)),
       ),
@@ -517,10 +517,54 @@ class SeedData {
         skillTopic: 'ESP32 Bluetooth Telemetry',
         message:
             'Happy to collaborate on the mobile dashboard for AgriBot Mini this semester!',
-        category: TalentCategory.robotics,
+        category: TalentCategory.technology,
         direction: RequestDirection.incoming,
         createdAt: now.subtract(const Duration(days: 2)),
         status: RequestStatus.accepted,
+      ),
+      SkillRequest(
+        id: 'r5',
+        studentId: 's8',
+        skillTopic: 'Japanese Speaking Practice',
+        message:
+            'Looking for a 20-minute conversational intro session before the language club meetup.',
+        category: TalentCategory.languages,
+        direction: RequestDirection.sent,
+        createdAt: now.subtract(const Duration(days: 3)),
+        status: RequestStatus.accepted,
+      ),
+      SkillRequest(
+        id: 'r6',
+        studentId: 's9',
+        skillTopic: 'Posture & Mobility Reset',
+        message:
+            'Could we swap a Flutter starter walkthrough for your 15-minute desk stretch routine?',
+        category: TalentCategory.fitness,
+        direction: RequestDirection.incoming,
+        createdAt: now.subtract(const Duration(days: 4)),
+        status: RequestStatus.rejected,
+      ),
+      SkillRequest(
+        id: 'r7',
+        studentId: 's10',
+        skillTopic: 'Startup Pitch Deck Review',
+        message:
+            'Thanks for sharing the 10-slide framework — really helped tighten our Buildathon pitch!',
+        category: TalentCategory.business,
+        direction: RequestDirection.sent,
+        createdAt: now.subtract(const Duration(days: 6)),
+        status: RequestStatus.completed,
+      ),
+      SkillRequest(
+        id: 'r8',
+        studentId: 's6',
+        skillTopic: 'Botanical Sketching Basics',
+        message:
+            'Completed our weekend art jam session! Loved learning shading tips for zine covers.',
+        category: TalentCategory.art,
+        direction: RequestDirection.incoming,
+        createdAt: now.subtract(const Duration(days: 7)),
+        status: RequestStatus.completed,
       ),
     ];
   }

@@ -181,6 +181,23 @@ void main() {
     await tester.tap(navTab('Requests'));
     await tester.pumpAndSettle();
     expect(find.byType(RequestsScreen), findsOneWidget);
+    expect(find.textContaining('Received ('), findsOneWidget);
+    expect(find.textContaining('Sent ('), findsOneWidget);
+    expect(find.textContaining('Pending ('), findsOneWidget);
+    expect(find.textContaining('Accepted ('), findsOneWidget);
+    expect(find.textContaining('Rejected ('), findsOneWidget);
+    final statusScroll = find
+        .descendant(
+          of: find.byType(RequestsScreen),
+          matching: find.byType(Scrollable),
+        )
+        .last;
+    await tester.scrollUntilVisible(
+      find.textContaining('Completed ('),
+      150,
+      scrollable: statusScroll,
+    );
+    expect(find.textContaining('Completed ('), findsOneWidget);
     expect(find.text('Flutter UI Animations'), findsOneWidget);
 
     final pendingBefore = controller.pendingIncomingRequestsCount;
@@ -193,10 +210,12 @@ void main() {
     await tester.scrollUntilVisible(
       acceptButton,
       150,
-      scrollable: find.descendant(
-        of: find.byType(RequestsScreen),
-        matching: find.byType(Scrollable),
-      ),
+      scrollable: find
+          .descendant(
+            of: find.byType(RequestsScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
     );
     await tester.pumpAndSettle();
     await tester.tap(acceptButton);

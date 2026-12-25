@@ -8,8 +8,6 @@ import '../../widgets/monogram_avatar.dart';
 import '../explore/talent_profile_screen.dart';
 import 'new_request_sheet.dart';
 
-enum _RequestFilter { incoming, sent, accepted }
-
 class RequestsScreen extends StatefulWidget {
   const RequestsScreen({super.key});
 
@@ -18,7 +16,8 @@ class RequestsScreen extends StatefulWidget {
 }
 
 class _RequestsScreenState extends State<RequestsScreen> {
-  _RequestFilter _filter = _RequestFilter.incoming;
+  RequestDirection _direction = RequestDirection.incoming;
+  RequestStatus? _statusFilter;
 
   Future<void> _openNewRequest() async {
     final sent = await showModalBottomSheet<bool>(
@@ -29,30 +28,22 @@ class _RequestsScreenState extends State<RequestsScreen> {
       builder: (_) => const NewRequestSheet(),
     );
     if (sent == true && mounted) {
-      setState(() => _filter = _RequestFilter.sent);
+      setState(() {
+        _direction = RequestDirection.sent;
+        _statusFilter = null;
+      });
     }
   }
 
-  List<SkillRequest> _filtered(TalentaController controller) {
-    final all = controller.skillRequests;
-    switch (_filter) {
-      case _RequestFilter.incoming:
-        return all
-            .where(
-              (r) =>
-                  r.direction == RequestDirection.incoming &&
-                  r.status != RequestStatus.accepted,
-            )
-            .toList();
-      case _RequestFilter.sent:
-        return all
-            .where((r) => r.direction == RequestDirection.sent)
-            .toList();
-      case _RequestFilter.accepted:
-        return all
-            .where((r) => r.status == RequestStatus.accepted)
-            .toList();
-    }
+  List<SkillRequest> _byDirection(TalentaController controller) {
+    return controller.skillRequests
+        .where((r) => r.direction == _direction)
+        .toList();
+  }
+
+  List<SkillRequest> _filtered(List<SkillRequest> directionItems) {
+    if (_statusFilter == null) return directionItems;
+    return directionItems.where((r) => r.status == _statusFilter).toList();
   }
 
   @override
@@ -60,14 +51,20 @@ class _RequestsScreenState extends State<RequestsScreen> {
     final controller = TalentaScope.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final items = _filtered(controller);
-    final pendingCount = controller.pendingIncomingRequestsCount;
+
+    final receivedCount = controller.skillRequests
+        .where((r) => r.direction == RequestDirection.incoming)
+        .length;
     final sentCount = controller.skillRequests
         .where((r) => r.direction == RequestDirection.sent)
         .length;
-    final acceptedCount = controller.skillRequests
-        .where((r) => r.status == RequestStatus.accepted)
-        .length;
+    final pendingIncoming = controller.pendingIncomingRequestsCount;
+
+    final directionItems = _byDirection(controller);
+    final items = _filtered(directionItems);
+
+    int countStatus(RequestStatus status) =>
+        directionItems.where((r) => r.status == status).length;
 
     return Scaffold(
       body: SafeArea(
@@ -94,7 +91,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Skill swaps & collaborations · $pendingCount pending',
+                                'Received & sent skill requests · $pendingIncoming pending',
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: scheme.onSurfaceVariant,
                                 ),
@@ -117,29 +114,91 @@ class _RequestsScreenState extends State<RequestsScreen> {
                     ),
                   ),
                 ),
+                // Direction switcher: Received vs Sent
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                    child: SegmentedButton<_RequestFilter>(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    child: SegmentedButton<RequestDirection>(
                       showSelectedIcon: false,
                       segments: [
                         ButtonSegment(
-                          value: _RequestFilter.incoming,
-                          label: Text('Inbox ($pendingCount)'),
+                          value: RequestDirection.incoming,
+                          icon: const Icon(Icons.call_received_rounded, size: 16),
+                          label: Text('Received ($receivedCount)'),
                         ),
                         ButtonSegment(
-                          value: _RequestFilter.sent,
+                          value: RequestDirection.sent,
+                          icon: const Icon(Icons.call_made_rounded, size: 16),
                           label: Text('Sent ($sentCount)'),
                         ),
-                        ButtonSegment(
-                          value: _RequestFilter.accepted,
-                          label: Text('Accepted ($acceptedCount)'),
-                        ),
                       ],
-                      selected: {_filter},
+                      selected: {_direction},
                       onSelectionChanged: (selection) {
-                        setState(() => _filter = selection.first);
+                        setState(() {
+                          _direction = selection.first;
+                          _statusFilter = null;
+                        });
                       },
+                    ),
+                  ),
+                ),
+                // Status filter chips: All / Pending / Accepted / Rejected / Completed
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: SizedBox(
+                      height: 40,
+                      child: ListView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        children: [
+                          _StatusFilterChip(
+                            label: 'All (${directionItems.length})',
+                            selected: _statusFilter == null,
+                            color: scheme.primary,
+                            onTap: () => setState(() => _statusFilter = null),
+                          ),
+                          const SizedBox(width: 8),
+                          _StatusFilterChip(
+                            label: 'Pending (${countStatus(RequestStatus.pending)})',
+                            selected: _statusFilter == RequestStatus.pending,
+                            color: const Color(0xFF2563EB),
+                            onTap: () => setState(
+                              () => _statusFilter = RequestStatus.pending,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _StatusFilterChip(
+                            label:
+                                'Accepted (${countStatus(RequestStatus.accepted)})',
+                            selected: _statusFilter == RequestStatus.accepted,
+                            color: const Color(0xFF059669),
+                            onTap: () => setState(
+                              () => _statusFilter = RequestStatus.accepted,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _StatusFilterChip(
+                            label:
+                                'Rejected (${countStatus(RequestStatus.rejected)})',
+                            selected: _statusFilter == RequestStatus.rejected,
+                            color: scheme.error,
+                            onTap: () => setState(
+                              () => _statusFilter = RequestStatus.rejected,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          _StatusFilterChip(
+                            label:
+                                'Completed (${countStatus(RequestStatus.completed)})',
+                            selected: _statusFilter == RequestStatus.completed,
+                            color: const Color(0xFF7C3AED),
+                            onTap: () => setState(
+                              () => _statusFilter = RequestStatus.completed,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -147,14 +206,10 @@ class _RequestsScreenState extends State<RequestsScreen> {
                   SliverToBoxAdapter(
                     child: EmptyStateView(
                       icon: Icons.mark_email_read_outlined,
-                      title: _filter == _RequestFilter.incoming
-                          ? 'All caught up'
-                          : _filter == _RequestFilter.sent
-                          ? 'No sent requests yet'
-                          : 'No accepted swaps yet',
-                      message: _filter == _RequestFilter.sent
-                          ? 'Start a skill swap by sending a request to any campus creator.'
-                          : 'Requests and collaborations with fellow creators appear here.',
+                      title: 'No matching requests',
+                      message: _statusFilter == null
+                          ? 'Start a skill swap by sending a request to any campus mentor.'
+                          : 'There are no ${_statusFilter!.name} requests in this tab yet.',
                       actionLabel: 'New Request',
                       onAction: _openNewRequest,
                     ),
@@ -197,15 +252,28 @@ class _RequestsScreenState extends State<RequestsScreen> {
                               ),
                             );
                           },
-                          onDecline: () {
+                          onReject: () {
                             controller.updateRequestStatus(
                               request.id,
-                              RequestStatus.declined,
+                              RequestStatus.rejected,
                             );
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(
-                                  'Declined request from ${student.name}',
+                                  'Rejected request from ${student.name}',
+                                ),
+                              ),
+                            );
+                          },
+                          onComplete: () {
+                            controller.updateRequestStatus(
+                              request.id,
+                              RequestStatus.completed,
+                            );
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Marked "${request.skillTopic}" as completed!',
                                 ),
                               ),
                             );
@@ -231,6 +299,41 @@ class _RequestsScreenState extends State<RequestsScreen> {
   }
 }
 
+class _StatusFilterChip extends StatelessWidget {
+  const _StatusFilterChip({
+    required this.label,
+    required this.selected,
+    required this.color,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return FilterChip(
+      selected: selected,
+      showCheckmark: false,
+      label: Text(label),
+      labelStyle: TextStyle(
+        fontSize: 12.5,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+        color: selected ? Colors.white : scheme.onSurfaceVariant,
+      ),
+      selectedColor: color,
+      backgroundColor: scheme.surfaceContainerLowest,
+      side: BorderSide(
+        color: selected ? color : scheme.outlineVariant.withValues(alpha: 0.8),
+      ),
+      onSelected: (_) => onTap(),
+    );
+  }
+}
+
 class _RequestCard extends StatelessWidget {
   const _RequestCard({
     required this.request,
@@ -240,7 +343,8 @@ class _RequestCard extends StatelessWidget {
     required this.studentDepartment,
     required this.onOpenProfile,
     required this.onAccept,
-    required this.onDecline,
+    required this.onReject,
+    required this.onComplete,
     required this.onCancel,
   });
 
@@ -251,7 +355,8 @@ class _RequestCard extends StatelessWidget {
   final String studentDepartment;
   final VoidCallback onOpenProfile;
   final VoidCallback onAccept;
-  final VoidCallback onDecline;
+  final VoidCallback onReject;
+  final VoidCallback onComplete;
   final VoidCallback onCancel;
 
   @override
@@ -259,21 +364,31 @@ class _RequestCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
-    final (statusLabel, statusBg, statusFg) = switch (request.status) {
+    final (statusLabel, statusIcon, statusBg, statusFg) = switch (request
+        .status) {
       RequestStatus.pending => (
         'Pending',
-        scheme.primaryContainer,
-        scheme.primary,
+        Icons.schedule_rounded,
+        const Color(0xFF2563EB).withValues(alpha: 0.14),
+        const Color(0xFF2563EB),
       ),
       RequestStatus.accepted => (
         'Accepted',
+        Icons.check_circle_outline_rounded,
         const Color(0xFF10B981).withValues(alpha: 0.14),
         const Color(0xFF059669),
       ),
-      RequestStatus.declined => (
-        'Declined',
+      RequestStatus.rejected => (
+        'Rejected',
+        Icons.cancel_outlined,
         scheme.errorContainer.withValues(alpha: 0.7),
         scheme.error,
+      ),
+      RequestStatus.completed => (
+        'Completed',
+        Icons.verified_rounded,
+        const Color(0xFF7C3AED).withValues(alpha: 0.14),
+        const Color(0xFF7C3AED),
       ),
     };
 
@@ -314,22 +429,30 @@ class _RequestCard extends StatelessWidget {
                       ],
                     ),
                   ),
+                  const SizedBox(width: 6),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
+                      horizontal: 9,
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
                       color: statusBg,
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: Text(
-                      statusLabel,
-                      style: TextStyle(
-                        color: statusFg,
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                      ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(statusIcon, size: 13, color: statusFg),
+                        const SizedBox(width: 4),
+                        Text(
+                          statusLabel,
+                          style: TextStyle(
+                            color: statusFg,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -367,9 +490,17 @@ class _RequestCard extends StatelessWidget {
               Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton(
-                      onPressed: onDecline,
-                      child: const Text('Decline'),
+                    child: OutlinedButton.icon(
+                      onPressed: onReject,
+                      icon: Icon(
+                        Icons.close_rounded,
+                        size: 17,
+                        color: scheme.error,
+                      ),
+                      label: Text(
+                        'Reject',
+                        style: TextStyle(color: scheme.error),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -381,6 +512,16 @@ class _RequestCard extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+            ] else if (request.status == RequestStatus.accepted) ...[
+              const SizedBox(height: 12),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton.tonalIcon(
+                  onPressed: onComplete,
+                  icon: const Icon(Icons.task_alt_rounded, size: 17),
+                  label: const Text('Mark Completed'),
+                ),
               ),
             ] else if (request.direction == RequestDirection.sent &&
                 request.status == RequestStatus.pending) ...[
