@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/date_formatter.dart';
 import '../../data/models/showcase_post.dart';
+import '../../data/models/student_profile.dart';
 import '../../state/talenta_controller.dart';
 import '../../widgets/gradient_banner.dart';
 import '../../widgets/monogram_avatar.dart';
 import '../explore/talent_profile_screen.dart';
+import '../requests/request_to_learn_sheet.dart';
 
 class ShowcaseDetailScreen extends StatefulWidget {
   const ShowcaseDetailScreen({super.key, required this.postId});
@@ -31,6 +34,41 @@ class _ShowcaseDetailScreenState extends State<ShowcaseDetailScreen> {
     controller.addComment(postId: widget.postId, body: text);
     _commentController.clear();
     FocusScope.of(context).unfocus();
+  }
+
+  Future<void> _openRequestToLearnSheet({
+    required TalentaController controller,
+    required ShowcasePost post,
+    required StudentProfile mentor,
+  }) async {
+    if (post.authorId == controller.currentUser.id) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'This is your own skill! Others can request to learn from here.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final method = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      builder: (_) => RequestToLearnSheet(post: post, mentor: mentor),
+    );
+
+    if (method != null && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Request sent to ${mentor.name} ($method)! View it in Requests.',
+          ),
+        ),
+      );
+    }
   }
 
   void _requestLearningOption({
@@ -554,6 +592,53 @@ class _ShowcaseDetailScreenState extends State<ShowcaseDetailScreen> {
                           ),
                         );
                       },
+                    ),
+                    const SizedBox(height: 16),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: AppColors.brandGradient,
+                        borderRadius: BorderRadius.circular(18),
+                        boxShadow: [
+                          BoxShadow(
+                            color: scheme.primary.withValues(alpha: 0.30),
+                            blurRadius: 16,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(18),
+                          onTap: () => _openRequestToLearnSheet(
+                            controller: controller,
+                            post: post,
+                            mentor: mentor,
+                          ),
+                          child: const SizedBox(
+                            height: 52,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.school_rounded,
+                                  color: Colors.white,
+                                  size: 20,
+                                ),
+                                SizedBox(width: 8),
+                                Text(
+                                  'Request to Learn',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 15.5,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 22),
                     Text(

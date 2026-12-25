@@ -397,5 +397,34 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(controller.skillRequests.length, initialSent + 1);
+
+    final requestToLearnBtn = find.text('Request to Learn');
+    await tester.scrollUntilVisible(
+      requestToLearnBtn,
+      200,
+      scrollable: detailScroll,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(requestToLearnBtn);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Online Video Call'));
+    await tester.pump();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Message'),
+      'Excited to learn design systems together!',
+    );
+    await tester.tap(find.text('Send Learning Request'));
+    await tester.pumpAndSettle();
+
+    expect(controller.skillRequests.length, initialSent + 2);
+    expect(
+      controller.skillRequests.any(
+        (r) =>
+            r.skillTopic.contains('Online Video Call') &&
+            r.message == 'Excited to learn design systems together!',
+      ),
+      isTrue,
+    );
   });
 }
