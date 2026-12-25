@@ -9,7 +9,9 @@ import 'event_detail_screen.dart';
 enum _EventFilter { all, upcoming, registered }
 
 class EventsScreen extends StatefulWidget {
-  const EventsScreen({super.key});
+  const EventsScreen({super.key, this.showBackButton = false});
+
+  final bool showBackButton;
 
   @override
   State<EventsScreen> createState() => _EventsScreenState();
@@ -41,6 +43,9 @@ class _EventsScreenState extends State<EventsScreen> {
     final registeredCount = controller.registeredEvents.length;
 
     return Scaffold(
+      appBar: widget.showBackButton
+          ? AppBar(title: const Text('Campus Events'))
+          : null,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/auth_account.dart';
 import '../models/showcase_comment.dart';
 import '../models/showcase_post.dart';
+import '../models/skill_request.dart';
 import '../models/student_profile.dart';
 
 class PersistedTalentaState {
@@ -22,6 +23,7 @@ class PersistedTalentaState {
     this.isAuthenticated = false,
     this.activeEmail,
     this.registeredAccounts = const [],
+    this.skillRequests = const [],
   });
 
   final StudentProfile? currentUser;
@@ -36,6 +38,7 @@ class PersistedTalentaState {
   final bool isAuthenticated;
   final String? activeEmail;
   final List<AuthAccount> registeredAccounts;
+  final List<SkillRequest> skillRequests;
 
   Map<String, dynamic> toJson() {
     return {
@@ -51,6 +54,7 @@ class PersistedTalentaState {
       'isAuthenticated': isAuthenticated,
       'activeEmail': activeEmail,
       'registeredAccounts': registeredAccounts.map((a) => a.toJson()).toList(),
+      'skillRequests': skillRequests.map((r) => r.toJson()).toList(),
     };
   }
 
@@ -94,6 +98,10 @@ class PersistedTalentaState {
               .whereType<Map<String, dynamic>>()
               .map(AuthAccount.fromJson)
               .toList(),
+      skillRequests: (json['skillRequests'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(SkillRequest.fromJson)
+          .toList(),
     );
   }
 

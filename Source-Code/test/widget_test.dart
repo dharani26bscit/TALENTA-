@@ -7,6 +7,8 @@ import 'package:talenta/screens/auth/login_screen.dart';
 import 'package:talenta/screens/auth/signup_screen.dart';
 import 'package:talenta/screens/events/events_screen.dart';
 import 'package:talenta/screens/profile/profile_screen.dart';
+import 'package:talenta/screens/requests/requests_screen.dart';
+import 'package:talenta/screens/showcase/create_showcase_screen.dart';
 import 'package:talenta/state/talenta_controller.dart';
 import 'package:talenta/widgets/event_card.dart';
 
@@ -14,6 +16,11 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
   });
+
+  Finder navTab(String label) => find.descendant(
+    of: find.byType(NavigationBar),
+    matching: find.text(label),
+  );
 
   Future<TalentaController> pumpTalenta(
     WidgetTester tester, {
@@ -51,25 +58,25 @@ void main() {
     await tester.pump();
     expect(tester.widget<EditableText>(passwordEditable).obscureText, isTrue);
 
-    final authScroll = find.descendant(
-      of: find.byType(AuthScreen),
-      matching: find.byType(Scrollable),
-    ).first;
+    final authScroll = find
+        .descendant(
+          of: find.byType(AuthScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
     final fillButton = find.text('Fill');
     await tester.scrollUntilVisible(fillButton, 150, scrollable: authScroll);
     await tester.pumpAndSettle();
     await tester.tap(fillButton);
     await tester.pumpAndSettle();
 
-    final loginButton = find.descendant(
-      of: find.byType(LoginScreen),
-      matching: find.text('Login'),
-    ).last;
-    await tester.scrollUntilVisible(
-      loginButton,
-      -150,
-      scrollable: authScroll,
-    );
+    final loginButton = find
+        .descendant(
+          of: find.byType(LoginScreen),
+          matching: find.text('Login'),
+        )
+        .last;
+    await tester.scrollUntilVisible(loginButton, -150, scrollable: authScroll);
     await tester.pumpAndSettle();
     await tester.tap(loginButton);
     await tester.pumpAndSettle();
@@ -88,10 +95,12 @@ void main() {
     expect(find.byType(SignupScreen), findsOneWidget);
     expect(find.text('Create your account'), findsOneWidget);
 
-    final authScroll = find.descendant(
-      of: find.byType(SignupScreen),
-      matching: find.byType(Scrollable),
-    ).first;
+    final authScroll = find
+        .descendant(
+          of: find.byType(SignupScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
 
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Full Name'),
@@ -109,10 +118,12 @@ void main() {
     await tester.scrollUntilVisible(confirmField, 150, scrollable: authScroll);
     await tester.enterText(confirmField, 'Talenta#99');
 
-    final signUpButton = find.descendant(
-      of: find.byType(SignupScreen),
-      matching: find.text('Sign Up'),
-    ).last;
+    final signUpButton = find
+        .descendant(
+          of: find.byType(SignupScreen),
+          matching: find.text('Sign Up'),
+        )
+        .last;
     await tester.scrollUntilVisible(signUpButton, 180, scrollable: authScroll);
     await tester.pumpAndSettle();
     await tester.tap(signUpButton);
@@ -123,65 +134,86 @@ void main() {
     expect(find.text('Spotlight'), findsOneWidget);
   });
 
-  testWidgets('renders showcase feed and navigates across all 4 tabs', (
+  testWidgets('navigates across Home, Explore, Create, Requests, and Profile', (
     WidgetTester tester,
   ) async {
-    await pumpTalenta(tester);
+    final controller = await pumpTalenta(tester);
 
-    expect(find.text('Talenta'), findsOneWidget);
-    expect(find.text('Post Talent'), findsOneWidget);
+    expect(navTab('Home'), findsOneWidget);
+    expect(navTab('Explore'), findsOneWidget);
+    expect(navTab('Create'), findsOneWidget);
+    expect(navTab('Requests'), findsOneWidget);
+    expect(navTab('Profile'), findsOneWidget);
     expect(find.text('Spotlight'), findsOneWidget);
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Explore'),
-      ),
-    );
+    await tester.tap(navTab('Explore'));
     await tester.pumpAndSettle();
     expect(find.text('Explore Talents'), findsOneWidget);
     expect(find.text('Aarav Menon'), findsOneWidget);
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Events'),
+    await tester.tap(navTab('Create'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create Showcase'), findsOneWidget);
+
+    await tester.tap(navTab('Requests'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RequestsScreen), findsOneWidget);
+    expect(find.text('Flutter UI Animations'), findsOneWidget);
+
+    final pendingBefore = controller.pendingIncomingRequestsCount;
+    final acceptButton = find
+        .descendant(
+          of: find.byType(RequestsScreen),
+          matching: find.widgetWithText(FilledButton, 'Accept'),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      acceptButton,
+      150,
+      scrollable: find.descendant(
+        of: find.byType(RequestsScreen),
+        matching: find.byType(Scrollable),
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Campus Events'), findsOneWidget);
-    expect(find.text('Talenta Buildathon 2027'), findsOneWidget);
+    await tester.tap(acceptButton);
+    await tester.pumpAndSettle();
+    expect(controller.pendingIncomingRequestsCount, pendingBefore - 1);
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Profile'),
-      ),
-    );
+    await tester.tap(navTab('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('My Portfolio'), findsOneWidget);
     expect(find.text('Dharani K'), findsOneWidget);
   });
 
-  testWidgets('creates a new showcase post from the Post Talent flow', (
+  testWidgets('publishes a showcase from the Create tab and returns Home', (
     WidgetTester tester,
   ) async {
     final controller = await pumpTalenta(tester);
 
-    await tester.tap(find.text('Post Talent'));
+    await tester.tap(navTab('Create'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Publish Showcase'), findsOneWidget);
+    final createScroll = find
+        .descendant(
+          of: find.byType(CreateShowcaseScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
 
     final titleField = find.widgetWithText(TextFormField, 'Title');
-    await tester.ensureVisible(titleField);
+    await tester.scrollUntilVisible(
+      titleField,
+      150,
+      scrollable: createScroll,
+    );
     await tester.enterText(titleField, 'Campus Audio Atlas');
 
     final descriptionField = find.widgetWithText(TextFormField, 'Description');
     await tester.scrollUntilVisible(
       descriptionField,
       200,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: createScroll,
     );
     await tester.enterText(
       descriptionField,
@@ -195,7 +227,7 @@ void main() {
     await tester.scrollUntilVisible(
       tagsField,
       200,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: createScroll,
     );
     await tester.enterText(tagsField, 'Audio, Flutter');
 
@@ -203,7 +235,7 @@ void main() {
     await tester.scrollUntilVisible(
       publishButton,
       200,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: createScroll,
     );
     await tester.pumpAndSettle();
     await tester.tap(publishButton);
@@ -213,27 +245,17 @@ void main() {
       controller.allPosts.any((p) => p.title == 'Campus Audio Atlas'),
       isTrue,
     );
-    final createdTitle = find.text('Campus Audio Atlas');
-    await tester.scrollUntilVisible(
-      createdTitle,
-      250,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(createdTitle, findsWidgets);
+    expect(find.text('Spotlight'), findsOneWidget);
   });
 
-  testWidgets('registers for an event, toggles dark theme, and signs out', (
+  testWidgets('opens Events from Home, registers, toggles dark, signs out', (
     WidgetTester tester,
   ) async {
     final controller = await pumpTalenta(tester);
 
-    await tester.tap(
-      find.descendant(
-        of: find.byType(NavigationBar),
-        matching: find.text('Events'),
-      ),
-    );
+    await tester.tap(find.text('Events'));
     await tester.pumpAndSettle();
+    expect(find.byType(EventsScreen), findsOneWidget);
 
     expect(controller.isEventRegistered('e2'), isFalse);
     final eventsView = find.descendant(
@@ -259,7 +281,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(controller.isEventRegistered('e2'), isTrue);
 
-    await tester.tap(find.text('Profile'));
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    await tester.tap(navTab('Profile'));
     await tester.pumpAndSettle();
     final profileView = find.descendant(
       of: find.byType(ProfileScreen),

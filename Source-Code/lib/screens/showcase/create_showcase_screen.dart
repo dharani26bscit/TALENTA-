@@ -6,7 +6,14 @@ import '../../state/talenta_controller.dart';
 import '../../widgets/gradient_banner.dart';
 
 class CreateShowcaseScreen extends StatefulWidget {
-  const CreateShowcaseScreen({super.key});
+  const CreateShowcaseScreen({
+    super.key,
+    this.isEmbeddedTab = false,
+    this.onPublished,
+  });
+
+  final bool isEmbeddedTab;
+  final VoidCallback? onPublished;
 
   @override
   State<CreateShowcaseScreen> createState() => _CreateShowcaseScreenState();
@@ -50,10 +57,25 @@ class _CreateShowcaseScreenState extends State<CreateShowcaseScreen> {
       projectLink: _linkController.text,
     );
 
-    Navigator.of(context).pop();
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Your showcase is live on Talenta!')),
     );
+
+    if (widget.isEmbeddedTab) {
+      _formKey.currentState?.reset();
+      _titleController.clear();
+      _descriptionController.clear();
+      _tagsController.clear();
+      _linkController.clear();
+      setState(() {
+        _category = TalentCategory.development;
+        _accentIndex = 0;
+      });
+      FocusScope.of(context).unfocus();
+      widget.onPublished?.call();
+    } else {
+      Navigator.of(context).pop();
+    }
   }
 
   @override
@@ -64,15 +86,40 @@ class _CreateShowcaseScreenState extends State<CreateShowcaseScreen> {
         : _titleController.text.trim();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Publish Showcase')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-              children: [
+      appBar: widget.isEmbeddedTab
+          ? null
+          : AppBar(title: const Text('Publish Showcase')),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Form(
+              key: _formKey,
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  widget.isEmbeddedTab ? 16 : 8,
+                  16,
+                  widget.isEmbeddedTab ? 116 : 32,
+                ),
+                children: [
+                  if (widget.isEmbeddedTab) ...[
+                    Text(
+                      'Create Showcase',
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.6,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Share a project, tutorial, or creative piece with campus',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
                 Text(
                   'Live Preview',
                   style: theme.textTheme.labelLarge?.copyWith(
@@ -221,6 +268,7 @@ class _CreateShowcaseScreenState extends State<CreateShowcaseScreen> {
             ),
           ),
         ),
+      ),
       ),
     );
   }

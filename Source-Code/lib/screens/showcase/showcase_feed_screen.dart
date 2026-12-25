@@ -9,6 +9,7 @@ import '../../widgets/empty_state_view.dart';
 import '../../widgets/gradient_banner.dart';
 import '../../widgets/monogram_avatar.dart';
 import '../../widgets/showcase_card.dart';
+import '../events/events_screen.dart';
 import '../explore/talent_profile_screen.dart';
 import 'create_showcase_screen.dart';
 import 'showcase_detail_screen.dart';
@@ -67,9 +68,21 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
   }
 
   void _openCreate() {
+    if (widget.onNavigateTab != null) {
+      widget.onNavigateTab!(2);
+      return;
+    }
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => const CreateShowcaseScreen(),
+      ),
+    );
+  }
+
+  void _openEvents() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const EventsScreen(showBackButton: true),
       ),
     );
   }
@@ -230,7 +243,7 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                                   _HeroStatChip(
                                     label: 'Events',
                                     value: '${controller.events.length}',
-                                    onTap: () => widget.onNavigateTab?.call(2),
+                                    onTap: _openEvents,
                                   ),
                                 ],
                               ),

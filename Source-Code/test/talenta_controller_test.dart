@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:talenta/data/models/skill_request.dart';
 import 'package:talenta/data/models/talent_category.dart';
 import 'package:talenta/data/storage/local_storage.dart';
 import 'package:talenta/state/talenta_controller.dart';
@@ -140,5 +141,28 @@ void main() {
     await reloaded.resetDemoData();
     expect(reloaded.themeMode, ThemeMode.system);
     expect(reloaded.currentUser.name, 'Dharani K');
+  });
+
+  test('manages incoming/sent skill requests and pending count', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final controller = TalentaController(storage: LocalStorage(prefs: prefs));
+    await controller.initialize();
+
+    final initialPending = controller.pendingIncomingRequestsCount;
+    expect(initialPending, greaterThanOrEqualTo(1));
+
+    controller.updateRequestStatus('r1', RequestStatus.accepted);
+    expect(controller.pendingIncomingRequestsCount, initialPending - 1);
+
+    final sent = controller.sendSkillRequest(
+      studentId: 's2',
+      skillTopic: 'Songwriting Workshop',
+      message: 'Would love to collaborate on an acoustic track!',
+      category: TalentCategory.music,
+    );
+    expect(controller.skillRequests.any((r) => r.id == sent.id), isTrue);
+
+    controller.cancelSkillRequest(sent.id);
+    expect(controller.skillRequests.any((r) => r.id == sent.id), isFalse);
   });
 }

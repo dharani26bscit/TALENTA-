@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/models/auth_account.dart';
 import '../data/models/showcase_comment.dart';
 import '../data/models/showcase_post.dart';
+import '../data/models/skill_request.dart';
 import '../data/models/student_profile.dart';
 import '../data/models/talent_category.dart';
 import '../data/models/talent_event.dart';
@@ -43,6 +44,7 @@ class TalentaController extends ChangeNotifier {
   bool _isAuthenticated = false;
   String? _activeEmail;
   List<AuthAccount> _registeredAccounts = [];
+  List<SkillRequest> _skillRequests = [];
 
   bool _isLoaded = false;
 
@@ -51,6 +53,19 @@ class TalentaController extends ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   bool get isAuthenticated => _isAuthenticated;
   String? get activeEmail => _activeEmail;
+  List<SkillRequest> get skillRequests {
+    final sorted = List<SkillRequest>.from(_skillRequests)
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return sorted;
+  }
+
+  int get pendingIncomingRequestsCount => _skillRequests
+      .where(
+        (r) =>
+            r.direction == RequestDirection.incoming &&
+            r.status == RequestStatus.pending,
+      )
+      .length;
 
   void _resetToSeedInMemory() {
     _currentUser = SeedData.defaultCurrentUser;
@@ -69,6 +84,7 @@ class TalentaController extends ChangeNotifier {
     _isAuthenticated = false;
     _activeEmail = null;
     _registeredAccounts = [_demoAccount];
+    _skillRequests = List<SkillRequest>.from(SeedData.requests);
   }
 
   Future<void> initialize() async {
@@ -84,7 +100,8 @@ class TalentaController extends ChangeNotifier {
         snapshot.customComments.isNotEmpty ||
         snapshot.themeMode != ThemeMode.system ||
         snapshot.isAuthenticated ||
-        snapshot.registeredAccounts.isNotEmpty;
+        snapshot.registeredAccounts.isNotEmpty ||
+        snapshot.skillRequests.isNotEmpty;
 
     if (hasSavedData) {
       _currentUser = snapshot.currentUser ?? SeedData.defaultCurrentUser;
@@ -106,6 +123,9 @@ class TalentaController extends ChangeNotifier {
       )) {
         _registeredAccounts.insert(0, _demoAccount);
       }
+      _skillRequests = snapshot.skillRequests.isEmpty
+          ? List<SkillRequest>.from(SeedData.requests)
+          : List<SkillRequest>.from(snapshot.skillRequests);
     }
 
     _isLoaded = true;
@@ -127,8 +147,46 @@ class TalentaController extends ChangeNotifier {
         isAuthenticated: _isAuthenticated,
         activeEmail: _activeEmail,
         registeredAccounts: _registeredAccounts,
+        skillRequests: _skillRequests,
       ),
     );
+  }
+
+  // --- Skill & Collaboration Requests ---
+
+  SkillRequest sendSkillRequest({
+    required String studentId,
+    required String skillTopic,
+    required String message,
+    required TalentCategory category,
+  }) {
+    final request = SkillRequest(
+      id: 'req_${DateTime.now().microsecondsSinceEpoch}',
+      studentId: studentId,
+      skillTopic: skillTopic.trim(),
+      message: message.trim(),
+      category: category,
+      direction: RequestDirection.sent,
+      createdAt: DateTime.now(),
+    );
+    _skillRequests.insert(0, request);
+    notifyListeners();
+    _persist();
+    return request;
+  }
+
+  void updateRequestStatus(String requestId, RequestStatus status) {
+    final index = _skillRequests.indexWhere((r) => r.id == requestId);
+    if (index == -1) return;
+    _skillRequests[index] = _skillRequests[index].copyWith(status: status);
+    notifyListeners();
+    _persist();
+  }
+
+  void cancelSkillRequest(String requestId) {
+    _skillRequests.removeWhere((r) => r.id == requestId);
+    notifyListeners();
+    _persist();
   }
 
   // --- Demo Authentication ---

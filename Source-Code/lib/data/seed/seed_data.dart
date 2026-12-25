@@ -1,5 +1,6 @@
 import '../models/showcase_comment.dart';
 import '../models/showcase_post.dart';
+import '../models/skill_request.dart';
 import '../models/student_profile.dart';
 import '../models/talent_category.dart';
 import '../models/talent_event.dart';
@@ -369,6 +370,53 @@ class SeedData {
         capacity: 100,
         registeredCount: 63,
         accentIndex: 6,
+      ),
+    ];
+  }
+
+  static List<SkillRequest> get requests {
+    final now = DateTime.now();
+    return [
+      SkillRequest(
+        id: 'r1',
+        studentId: 's1',
+        skillTopic: 'Flutter UI Animations',
+        message:
+            'Hey! Loved your StudySprint app. Could we do a quick 30-min swap? I can review your Figma flows in return.',
+        category: TalentCategory.design,
+        direction: RequestDirection.incoming,
+        createdAt: now.subtract(const Duration(hours: 2)),
+      ),
+      SkillRequest(
+        id: 'r2',
+        studentId: 's5',
+        skillTopic: 'On-Device AI Integration',
+        message:
+            'Want to pair up for Talenta Buildathon and connect SignBridge TFLite models to a Flutter frontend?',
+        category: TalentCategory.aiMl,
+        direction: RequestDirection.incoming,
+        createdAt: now.subtract(const Duration(hours: 8)),
+      ),
+      SkillRequest(
+        id: 'r3',
+        studentId: 's2',
+        skillTopic: 'Acoustic Production Basics',
+        message:
+            'Would love to learn how you record clean outdoor guitar audio for reels and short demos.',
+        category: TalentCategory.music,
+        direction: RequestDirection.sent,
+        createdAt: now.subtract(const Duration(days: 1)),
+      ),
+      SkillRequest(
+        id: 'r4',
+        studentId: 's3',
+        skillTopic: 'ESP32 Bluetooth Telemetry',
+        message:
+            'Happy to collaborate on the mobile dashboard for AgriBot Mini this semester!',
+        category: TalentCategory.robotics,
+        direction: RequestDirection.incoming,
+        createdAt: now.subtract(const Duration(days: 2)),
+        status: RequestStatus.accepted,
       ),
     ];
   }
