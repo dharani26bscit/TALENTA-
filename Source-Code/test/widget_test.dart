@@ -7,6 +7,7 @@ import 'package:talenta/screens/auth/login_screen.dart';
 import 'package:talenta/screens/auth/signup_screen.dart';
 import 'package:talenta/screens/events/events_screen.dart';
 import 'package:talenta/screens/explore/explore_screen.dart';
+import 'package:talenta/screens/profile/edit_profile_sheet.dart';
 import 'package:talenta/screens/profile/profile_screen.dart';
 import 'package:talenta/screens/requests/requests_screen.dart';
 import 'package:talenta/screens/showcase/create_showcase_screen.dart';
@@ -448,5 +449,64 @@ void main() {
       ),
       isTrue,
     );
+  });
+
+  testWidgets('edits profile name, bio, and skills live', (
+    WidgetTester tester,
+  ) async {
+    final controller = await pumpTalenta(tester);
+
+    await tester.tap(navTab('Profile'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Edit profile'));
+    await tester.pumpAndSettle();
+
+    final sheetScroll = find
+        .descendant(
+          of: find.byType(EditProfileSheet),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+
+    final nameField = find.widgetWithText(TextFormField, 'Full Name');
+    await tester.enterText(nameField, 'Dharani Dev');
+
+    final bioField = find.widgetWithText(TextFormField, 'Bio');
+    await tester.scrollUntilVisible(bioField, 180, scrollable: sheetScroll);
+    await tester.enterText(bioField, 'Building modern Flutter skill apps.');
+
+    final offeredField = find.widgetWithText(
+      TextFormField,
+      'Skills Offered (comma-separated)',
+    );
+    await tester.scrollUntilVisible(offeredField, 180, scrollable: sheetScroll);
+    await tester.enterText(offeredField, 'Flutter, Design Systems');
+
+    final learningField = find.widgetWithText(
+      TextFormField,
+      'Skills Learning (comma-separated)',
+    );
+    await tester.scrollUntilVisible(
+      learningField,
+      180,
+      scrollable: sheetScroll,
+    );
+    await tester.enterText(learningField, 'Korean, Piano');
+
+    final saveBtn = find.text('Save Changes');
+    await tester.scrollUntilVisible(saveBtn, 180, scrollable: sheetScroll);
+    await tester.pumpAndSettle();
+    await tester.tap(saveBtn);
+    await tester.pumpAndSettle();
+
+    expect(controller.currentUser.name, 'Dharani Dev');
+    expect(controller.currentUser.bio, 'Building modern Flutter skill apps.');
+    expect(controller.currentUser.skills, ['Flutter', 'Design Systems']);
+    expect(controller.currentUser.learningSkills, ['Korean', 'Piano']);
+    expect(find.text('Dharani Dev'), findsOneWidget);
+    expect(find.text('Building modern Flutter skill apps.'), findsOneWidget);
+    expect(find.text('Design Systems'), findsOneWidget);
+    expect(find.text('Korean'), findsOneWidget);
   });
 }
