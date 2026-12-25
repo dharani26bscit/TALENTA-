@@ -39,19 +39,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   List<ShowcasePost> _filterSkills(TalentaController controller) {
-    final normalized = _query.trim().toLowerCase();
     final filtered = controller.allPosts.where((post) {
       if (_selectedCategory != TalentCategory.all &&
           post.category != _selectedCategory) {
         return false;
       }
-      if (normalized.isEmpty) return true;
-      final mentor = controller.studentById(post.authorId);
-      return post.title.toLowerCase().contains(normalized) ||
-          post.description.toLowerCase().contains(normalized) ||
-          post.category.label.toLowerCase().contains(normalized) ||
-          mentor.name.toLowerCase().contains(normalized) ||
-          post.tags.any((t) => t.toLowerCase().contains(normalized));
+      return controller.matchesSkillSearch(post, _query);
     }).toList();
 
     switch (_sort) {
@@ -71,17 +64,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   List<StudentProfile> _filterMentors(TalentaController controller) {
-    final normalized = _query.trim().toLowerCase();
     return controller.students.where((student) {
       if (_selectedCategory != TalentCategory.all &&
           student.primaryCategory != _selectedCategory) {
         return false;
       }
-      if (normalized.isEmpty) return true;
-      return student.name.toLowerCase().contains(normalized) ||
-          student.headline.toLowerCase().contains(normalized) ||
-          student.department.toLowerCase().contains(normalized) ||
-          student.skills.any((s) => s.toLowerCase().contains(normalized));
+      return controller.matchesMentorSearch(student, _query);
     }).toList();
   }
 
@@ -216,8 +204,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
                           onChanged: (value) => setState(() => _query = value),
                           decoration: InputDecoration(
                             hintText: _mode == _ExploreMode.skills
-                                ? 'Search skills, mentors, or categories...'
-                                : 'Search mentors by name or skill...',
+                                ? 'Search skills, categories, or mentors...'
+                                : 'Search mentors, skills, or categories...',
                             prefixIcon: const Icon(Icons.search_rounded),
                             suffixIcon: _query.isNotEmpty
                                 ? IconButton(

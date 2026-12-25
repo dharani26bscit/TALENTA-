@@ -186,4 +186,45 @@ void main() {
       );
     }
   });
+
+  test('searches skills and mentors by name, category, and mentor', () async {
+    final controller = TalentaController();
+    await controller.initialize();
+
+    // Skill name
+    expect(
+      controller.allPosts
+          .where((p) => controller.matchesSkillSearch(p, 'Japanese Club'))
+          .any((p) => p.id == 'p10'),
+      isTrue,
+    );
+    // Category
+    expect(
+      controller.allPosts
+          .where((p) => controller.matchesSkillSearch(p, 'business'))
+          .any((p) => p.id == 'p12'),
+      isTrue,
+    );
+    // Mentor name
+    expect(
+      controller.allPosts
+          .where((p) => controller.matchesSkillSearch(p, 'Arjun Verma'))
+          .any((p) => p.id == 'p11'),
+      isTrue,
+    );
+    // Multi-word across fields (category + mentor)
+    expect(
+      controller.allPosts
+          .where((p) => controller.matchesSkillSearch(p, 'languages kavya'))
+          .any((p) => p.id == 'p10'),
+      isTrue,
+    );
+    // Mentor search by category
+    expect(
+      controller.students
+          .where((s) => controller.matchesMentorSearch(s, 'fitness'))
+          .any((s) => s.id == 's9'),
+      isTrue,
+    );
+  });
 }

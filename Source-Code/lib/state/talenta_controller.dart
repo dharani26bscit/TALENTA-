@@ -305,6 +305,48 @@ class TalentaController extends ChangeNotifier {
   List<ShowcasePost> postsByAuthor(String authorId) =>
       allPosts.where((p) => p.authorId == authorId).toList();
 
+  /// Matches a skill card against [query] across skill name, category label/name,
+  /// mentor name, tags, and description (supporting multi-word queries).
+  bool matchesSkillSearch(ShowcasePost post, String query) {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) return true;
+    final terms = normalized
+        .split(RegExp(r'\s+'))
+        .where((t) => t.isNotEmpty)
+        .toList();
+    final mentor = studentById(post.authorId);
+    final haystack = [
+      post.title,
+      post.category.label,
+      post.category.name,
+      mentor.name,
+      mentor.department,
+      post.description,
+      ...post.tags,
+    ].join(' ').toLowerCase();
+    return terms.every(haystack.contains);
+  }
+
+  /// Matches a mentor profile against [query] across mentor name, primary
+  /// category, skills, headline, and department (supporting multi-word queries).
+  bool matchesMentorSearch(StudentProfile student, String query) {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) return true;
+    final terms = normalized
+        .split(RegExp(r'\s+'))
+        .where((t) => t.isNotEmpty)
+        .toList();
+    final haystack = [
+      student.name,
+      student.primaryCategory.label,
+      student.primaryCategory.name,
+      student.headline,
+      student.department,
+      ...student.skills,
+    ].join(' ').toLowerCase();
+    return terms.every(haystack.contains);
+  }
+
   List<TalentEvent> get events => List.unmodifiable(_seedEvents);
 
   List<TalentEvent> get registeredEvents =>

@@ -35,19 +35,12 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
   }
 
   List<ShowcasePost> _filterPosts(TalentaController controller) {
-    final normalized = _query.trim().toLowerCase();
     return controller.allPosts.where((post) {
       if (_selectedCategory != TalentCategory.all &&
           post.category != _selectedCategory) {
         return false;
       }
-      if (normalized.isEmpty) return true;
-      final author = controller.studentById(post.authorId);
-      final inTitle = post.title.toLowerCase().contains(normalized);
-      final inDesc = post.description.toLowerCase().contains(normalized);
-      final inAuthor = author.name.toLowerCase().contains(normalized);
-      final inTags = post.tags.any((t) => t.toLowerCase().contains(normalized));
-      return inTitle || inDesc || inAuthor || inTags;
+      return controller.matchesSkillSearch(post, _query);
     }).toList();
   }
 
@@ -261,7 +254,7 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                       controller: _searchController,
                       onChanged: (value) => setState(() => _query = value),
                       decoration: InputDecoration(
-                        hintText: 'Search skills, creators, or #tags...',
+                        hintText: 'Search skills, categories, or mentors...',
                         prefixIcon: const Icon(Icons.search_rounded),
                         suffixIcon: _query.isNotEmpty
                             ? IconButton(
