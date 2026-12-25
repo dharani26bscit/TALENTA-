@@ -111,14 +111,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 16, 8, 12),
                     child: Row(
                       children: [
-                        Text(
-                          'My Portfolio',
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.6,
+                        Expanded(
+                          child: Text(
+                            'My Portfolio',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.6,
+                            ),
                           ),
                         ),
-                        const Spacer(),
                         IconButton(
                           tooltip: 'Edit profile',
                           onPressed: _openEditProfile,
@@ -277,15 +280,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                             MonogramAvatar(
                                               initials: user.initials,
                                               accentIndex: user.accentIndex,
-                                              radius: 36,
+                                              radius: 32,
                                               showBorder: true,
                                             ),
                                             Positioned(
                                               right: 0,
                                               bottom: 0,
                                               child: Container(
-                                                width: 26,
-                                                height: 26,
+                                                width: 24,
+                                                height: 24,
                                                 decoration: BoxDecoration(
                                                   color: scheme.primary,
                                                   shape: BoxShape.circle,
@@ -296,7 +299,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                 ),
                                                 child: const Icon(
                                                   Icons.camera_alt_rounded,
-                                                  size: 13,
+                                                  size: 12,
                                                   color: Colors.white,
                                                 ),
                                               ),
@@ -304,16 +307,33 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           ],
                                         ),
                                       ),
-                                      const Spacer(),
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 32),
-                                        child: OutlinedButton.icon(
-                                          onPressed: _openEditProfile,
-                                          icon: const Icon(
-                                            Icons.edit_outlined,
-                                            size: 16,
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Align(
+                                          alignment: Alignment.centerRight,
+                                          child: Padding(
+                                            padding: const EdgeInsets.only(
+                                              top: 32,
+                                            ),
+                                            child: OutlinedButton.icon(
+                                              onPressed: _openEditProfile,
+                                              style: OutlinedButton.styleFrom(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 12,
+                                                      vertical: 10,
+                                                    ),
+                                              ),
+                                              icon: const Icon(
+                                                Icons.edit_outlined,
+                                                size: 16,
+                                              ),
+                                              label: const Text(
+                                                'Edit Profile',
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                            ),
                                           ),
-                                          label: const Text('Edit Profile'),
                                         ),
                                       ),
                                     ],

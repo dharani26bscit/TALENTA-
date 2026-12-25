@@ -401,12 +401,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         ),
                       ),
                       if (skills.isEmpty)
-                        const SliverToBoxAdapter(
+                        SliverToBoxAdapter(
                           child: EmptyStateView(
                             icon: Icons.search_off_rounded,
                             title: 'No matching skills',
                             message:
                                 'Try another keyword or reset the category filter to All.',
+                            actionLabel: 'Clear Filters',
+                            onAction: _clearFilters,
                           ),
                         )
                       else if (_isGridView)
@@ -554,12 +556,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                         ),
                       ),
                       if (mentors.isEmpty)
-                        const SliverToBoxAdapter(
+                        SliverToBoxAdapter(
                           child: EmptyStateView(
                             icon: Icons.people_outline_rounded,
                             title: 'No matching mentors',
                             message:
                                 'Try a broader skill keyword or switch back to All.',
+                            actionLabel: 'Clear Filters',
+                            onAction: _clearFilters,
                           ),
                         )
                       else

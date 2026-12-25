@@ -630,24 +630,31 @@ class _CreateShowcaseScreenState extends State<CreateShowcaseScreen> {
                             onTap: _publish,
                             child: const SizedBox(
                               height: 50,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.rocket_launch_rounded,
-                                    color: Colors.white,
-                                    size: 19,
-                                  ),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    'Publish Skill',
-                                    style: TextStyle(
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 10),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.rocket_launch_rounded,
                                       color: Colors.white,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
+                                      size: 18,
                                     ),
-                                  ),
-                                ],
+                                    SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        'Publish Skill',
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14.5,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

@@ -364,14 +364,18 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
                     child: Row(
                       children: [
-                        Text(
-                          'Skill Categories',
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.2,
+                        Expanded(
+                          child: Text(
+                            'Skill Categories',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.2,
+                            ),
                           ),
                         ),
-                        const Spacer(),
+                        const SizedBox(width: 8),
                         if (_selectedCategory != TalentCategory.all)
                           TextButton(
                             onPressed: () {
@@ -415,11 +419,15 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
                       child: Row(
                         children: [
-                          Text(
-                            'Featured Skills',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -0.2,
+                          Flexible(
+                            child: Text(
+                              'Featured Skills',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.2,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 6),
@@ -428,6 +436,7 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                             size: 18,
                             color: scheme.secondary,
                           ),
+                          const SizedBox(width: 8),
                           const Spacer(),
                           Text(
                             '${featured.length} picks',

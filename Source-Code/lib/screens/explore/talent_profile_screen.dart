@@ -61,53 +61,91 @@ class TalentProfileScreen extends StatelessWidget {
                                 MonogramAvatar(
                                   initials: student.initials,
                                   accentIndex: student.accentIndex,
-                                  radius: 36,
+                                  radius: 31,
                                   showBorder: true,
                                 ),
-                                const Spacer(),
+                                const SizedBox(width: 8),
                                 if (!student.isCurrentUser)
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 32),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        IconButton.outlined(
-                                          tooltip: 'Message ${student.name}',
-                                          onPressed: () {
-                                            Navigator.of(context).push(
-                                              MaterialPageRoute<void>(
-                                                builder: (_) => ChatScreen(
-                                                  peerId: student.id,
-                                                ),
+                                  Expanded(
+                                    child: Align(
+                                      alignment: Alignment.centerRight,
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(top: 32),
+                                        child: Wrap(
+                                          spacing: 6,
+                                          crossAxisAlignment:
+                                              WrapCrossAlignment.center,
+                                          children: [
+                                            IconButton.outlined(
+                                              tooltip:
+                                                  'Message ${student.name}',
+                                              visualDensity:
+                                                  VisualDensity.compact,
+                                              onPressed: () {
+                                                Navigator.of(context).push(
+                                                  MaterialPageRoute<void>(
+                                                    builder: (_) => ChatScreen(
+                                                      peerId: student.id,
+                                                    ),
+                                                  ),
+                                                );
+                                              },
+                                              icon: const Icon(
+                                                Icons
+                                                    .chat_bubble_outline_rounded,
+                                                size: 18,
                                               ),
-                                            );
-                                          },
-                                          icon: const Icon(
-                                            Icons.chat_bubble_outline_rounded,
-                                            size: 18,
-                                          ),
+                                            ),
+                                            isFollowing
+                                                ? OutlinedButton.icon(
+                                                    onPressed: () => controller
+                                                        .toggleFollow(
+                                                          student.id,
+                                                        ),
+                                                    style: OutlinedButton
+                                                        .styleFrom(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                horizontal: 10,
+                                                                vertical: 8,
+                                                              ),
+                                                          minimumSize:
+                                                              Size.zero,
+                                                        ),
+                                                    icon: const Icon(
+                                                      Icons.check_rounded,
+                                                      size: 15,
+                                                    ),
+                                                    label: const Text(
+                                                      'Following',
+                                                    ),
+                                                  )
+                                                : FilledButton.icon(
+                                                    onPressed: () => controller
+                                                        .toggleFollow(
+                                                          student.id,
+                                                        ),
+                                                    style: FilledButton
+                                                        .styleFrom(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .symmetric(
+                                                                horizontal: 12,
+                                                                vertical: 8,
+                                                              ),
+                                                          minimumSize:
+                                                              Size.zero,
+                                                        ),
+                                                    icon: const Icon(
+                                                      Icons.person_add_outlined,
+                                                      size: 15,
+                                                    ),
+                                                    label: const Text('Follow'),
+                                                  ),
+                                          ],
                                         ),
-                                        const SizedBox(width: 8),
-                                        isFollowing
-                                            ? OutlinedButton.icon(
-                                                onPressed: () => controller
-                                                    .toggleFollow(student.id),
-                                                icon: const Icon(
-                                                  Icons.check_rounded,
-                                                  size: 16,
-                                                ),
-                                                label: const Text('Following'),
-                                              )
-                                            : FilledButton.icon(
-                                                onPressed: () => controller
-                                                    .toggleFollow(student.id),
-                                                icon: const Icon(
-                                                  Icons.person_add_outlined,
-                                                  size: 16,
-                                                ),
-                                                label: const Text('Follow'),
-                                              ),
-                                      ],
+                                      ),
                                     ),
                                   ),
                               ],

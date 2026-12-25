@@ -115,13 +115,17 @@ class EventCard extends StatelessWidget {
               const SizedBox(height: 10),
               Row(
                 children: [
-                  Text(
-                    '$registeredCount / ${event.capacity} joined · $seatsLeft left',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
+                  Expanded(
+                    child: Text(
+                      '$registeredCount / ${event.capacity} joined · $seatsLeft left',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 8),
                   if (isRegistered)
                     OutlinedButton.icon(
                       onPressed: onToggleRegister,
