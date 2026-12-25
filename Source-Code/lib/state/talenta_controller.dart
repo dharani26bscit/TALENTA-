@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models/auth_account.dart';
+import '../data/models/chat_message.dart';
 import '../data/models/showcase_comment.dart';
 import '../data/models/showcase_post.dart';
 import '../data/models/skill_request.dart';
@@ -45,6 +46,7 @@ class TalentaController extends ChangeNotifier {
   String? _activeEmail;
   List<AuthAccount> _registeredAccounts = [];
   List<SkillRequest> _skillRequests = [];
+  List<ChatMessage> _chatMessages = [];
 
   bool _isLoaded = false;
 
@@ -85,6 +87,7 @@ class TalentaController extends ChangeNotifier {
     _activeEmail = null;
     _registeredAccounts = [_demoAccount];
     _skillRequests = List<SkillRequest>.from(SeedData.requests);
+    _chatMessages = List<ChatMessage>.from(SeedData.chatMessages);
   }
 
   Future<void> initialize() async {
@@ -101,7 +104,8 @@ class TalentaController extends ChangeNotifier {
         snapshot.themeMode != ThemeMode.system ||
         snapshot.isAuthenticated ||
         snapshot.registeredAccounts.isNotEmpty ||
-        snapshot.skillRequests.isNotEmpty;
+        snapshot.skillRequests.isNotEmpty ||
+        snapshot.chatMessages.isNotEmpty;
 
     if (hasSavedData) {
       _currentUser = snapshot.currentUser ?? SeedData.defaultCurrentUser;
@@ -126,6 +130,9 @@ class TalentaController extends ChangeNotifier {
       _skillRequests = snapshot.skillRequests.isEmpty
           ? List<SkillRequest>.from(SeedData.requests)
           : List<SkillRequest>.from(snapshot.skillRequests);
+      _chatMessages = snapshot.chatMessages.isEmpty
+          ? List<ChatMessage>.from(SeedData.chatMessages)
+          : List<ChatMessage>.from(snapshot.chatMessages);
     }
 
     _isLoaded = true;
@@ -148,8 +155,31 @@ class TalentaController extends ChangeNotifier {
         activeEmail: _activeEmail,
         registeredAccounts: _registeredAccounts,
         skillRequests: _skillRequests,
+        chatMessages: _chatMessages,
       ),
     );
+  }
+
+  // --- Local Demo Chat ---
+
+  List<ChatMessage> messagesWith(String peerId) {
+    final thread = _chatMessages.where((m) => m.peerId == peerId).toList()
+      ..sort((a, b) => a.sentAt.compareTo(b.sentAt));
+    return thread;
+  }
+
+  ChatMessage sendChatMessage({required String peerId, required String text}) {
+    final message = ChatMessage(
+      id: 'msg_${DateTime.now().microsecondsSinceEpoch}',
+      peerId: peerId,
+      text: text.trim(),
+      isFromMe: true,
+      sentAt: DateTime.now(),
+    );
+    _chatMessages.add(message);
+    notifyListeners();
+    _persist();
+    return message;
   }
 
   // --- Skill & Collaboration Requests ---

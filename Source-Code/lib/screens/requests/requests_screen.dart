@@ -5,6 +5,7 @@ import '../../data/models/skill_request.dart';
 import '../../state/talenta_controller.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/monogram_avatar.dart';
+import '../chat/chat_screen.dart';
 import '../explore/talent_profile_screen.dart';
 import 'new_request_sheet.dart';
 
@@ -286,6 +287,16 @@ class _RequestsScreenState extends State<RequestsScreen> {
                               ),
                             );
                           },
+                          onChat: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ChatScreen(
+                                  peerId: student.id,
+                                  topic: request.skillTopic,
+                                ),
+                              ),
+                            );
+                          },
                         );
                       },
                     ),
@@ -346,6 +357,7 @@ class _RequestCard extends StatelessWidget {
     required this.onReject,
     required this.onComplete,
     required this.onCancel,
+    required this.onChat,
   });
 
   final SkillRequest request;
@@ -358,6 +370,7 @@ class _RequestCard extends StatelessWidget {
   final VoidCallback onReject;
   final VoidCallback onComplete;
   final VoidCallback onCancel;
+  final VoidCallback onChat;
 
   @override
   Widget build(BuildContext context) {
@@ -515,12 +528,39 @@ class _RequestCard extends StatelessWidget {
               ),
             ] else if (request.status == RequestStatus.accepted) ...[
               const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: onChat,
+                      icon: const Icon(
+                        Icons.chat_bubble_outline_rounded,
+                        size: 16,
+                      ),
+                      label: const Text('Chat'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton.tonalIcon(
+                      onPressed: onComplete,
+                      icon: const Icon(Icons.task_alt_rounded, size: 17),
+                      label: const Text('Complete'),
+                    ),
+                  ),
+                ],
+              ),
+            ] else if (request.status == RequestStatus.completed) ...[
+              const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerRight,
-                child: FilledButton.tonalIcon(
-                  onPressed: onComplete,
-                  icon: const Icon(Icons.task_alt_rounded, size: 17),
-                  label: const Text('Mark Completed'),
+                child: OutlinedButton.icon(
+                  onPressed: onChat,
+                  icon: const Icon(
+                    Icons.chat_bubble_outline_rounded,
+                    size: 16,
+                  ),
+                  label: const Text('View Chat'),
                 ),
               ),
             ] else if (request.direction == RequestDirection.sent &&

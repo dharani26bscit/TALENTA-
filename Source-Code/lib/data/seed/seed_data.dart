@@ -1,3 +1,4 @@
+import '../models/chat_message.dart';
 import '../models/showcase_comment.dart';
 import '../models/showcase_post.dart';
 import '../models/skill_request.dart';
@@ -571,6 +572,54 @@ class SeedData {
         direction: RequestDirection.incoming,
         createdAt: now.subtract(const Duration(days: 7)),
         status: RequestStatus.completed,
+      ),
+    ];
+  }
+
+  static List<ChatMessage> get chatMessages {
+    final now = DateTime.now();
+    return [
+      ChatMessage(
+        id: 'm1',
+        peerId: 's3',
+        text: 'Hey! Excited to build the AgriBot Bluetooth dashboard together.',
+        isFromMe: false,
+        sentAt: now.subtract(const Duration(hours: 3, minutes: 20)),
+      ),
+      ChatMessage(
+        id: 'm2',
+        peerId: 's3',
+        text: 'Same here! I sketched the Flutter live telemetry screen already.',
+        isFromMe: true,
+        sentAt: now.subtract(const Duration(hours: 3, minutes: 10)),
+      ),
+      ChatMessage(
+        id: 'm3',
+        peerId: 's3',
+        text: 'Awesome — want to test with the ESP32 node tomorrow at 4 PM?',
+        isFromMe: false,
+        sentAt: now.subtract(const Duration(hours: 2, minutes: 45)),
+      ),
+      ChatMessage(
+        id: 'm4',
+        peerId: 's8',
+        text: 'Konnichiwa! Ready for our 20-minute Japanese speaking swap?',
+        isFromMe: false,
+        sentAt: now.subtract(const Duration(days: 1, hours: 2)),
+      ),
+      ChatMessage(
+        id: 'm5',
+        peerId: 's8',
+        text: 'Yes! I practiced greetings and self-intro phrases all week.',
+        isFromMe: true,
+        sentAt: now.subtract(const Duration(days: 1, hours: 1)),
+      ),
+      ChatMessage(
+        id: 'm6',
+        peerId: 's10',
+        text: 'Great pitch run! Let me know if you want another slide review.',
+        isFromMe: false,
+        sentAt: now.subtract(const Duration(days: 2)),
       ),
     ];
   }

@@ -243,4 +243,28 @@ void main() {
       isTrue,
     );
   });
+
+  test('loads demo chat thread and persists sent messages', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final controller = TalentaController(storage: LocalStorage(prefs: prefs));
+    await controller.initialize();
+
+    final initial = controller.messagesWith('s3');
+    expect(initial, isNotEmpty);
+
+    controller.sendChatMessage(
+      peerId: 's3',
+      text: 'See you at 4 PM near the robotics lab!',
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    final reloaded = TalentaController(storage: LocalStorage(prefs: prefs));
+    await reloaded.initialize();
+    expect(
+      reloaded.messagesWith('s3').any(
+        (m) => m.text == 'See you at 4 PM near the robotics lab!',
+      ),
+      isTrue,
+    );
+  });
 }

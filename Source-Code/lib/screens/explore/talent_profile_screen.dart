@@ -5,6 +5,7 @@ import '../../state/talenta_controller.dart';
 import '../../widgets/empty_state_view.dart';
 import '../../widgets/monogram_avatar.dart';
 import '../../widgets/showcase_card.dart';
+import '../chat/chat_screen.dart';
 import '../showcase/showcase_detail_screen.dart';
 
 class TalentProfileScreen extends StatelessWidget {
@@ -67,25 +68,47 @@ class TalentProfileScreen extends StatelessWidget {
                                 if (!student.isCurrentUser)
                                   Padding(
                                     padding: const EdgeInsets.only(top: 32),
-                                    child: isFollowing
-                                        ? OutlinedButton.icon(
-                                            onPressed: () => controller
-                                                .toggleFollow(student.id),
-                                            icon: const Icon(
-                                              Icons.check_rounded,
-                                              size: 16,
-                                            ),
-                                            label: const Text('Following'),
-                                          )
-                                        : FilledButton.icon(
-                                            onPressed: () => controller
-                                                .toggleFollow(student.id),
-                                            icon: const Icon(
-                                              Icons.person_add_outlined,
-                                              size: 16,
-                                            ),
-                                            label: const Text('Follow'),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        IconButton.outlined(
+                                          tooltip: 'Message ${student.name}',
+                                          onPressed: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute<void>(
+                                                builder: (_) => ChatScreen(
+                                                  peerId: student.id,
+                                                ),
+                                              ),
+                                            );
+                                          },
+                                          icon: const Icon(
+                                            Icons.chat_bubble_outline_rounded,
+                                            size: 18,
                                           ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        isFollowing
+                                            ? OutlinedButton.icon(
+                                                onPressed: () => controller
+                                                    .toggleFollow(student.id),
+                                                icon: const Icon(
+                                                  Icons.check_rounded,
+                                                  size: 16,
+                                                ),
+                                                label: const Text('Following'),
+                                              )
+                                            : FilledButton.icon(
+                                                onPressed: () => controller
+                                                    .toggleFollow(student.id),
+                                                icon: const Icon(
+                                                  Icons.person_add_outlined,
+                                                  size: 16,
+                                                ),
+                                                label: const Text('Follow'),
+                                              ),
+                                      ],
+                                    ),
                                   ),
                               ],
                             ),

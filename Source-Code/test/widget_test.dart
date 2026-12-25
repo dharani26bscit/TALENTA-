@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:talenta/app.dart';
 import 'package:talenta/screens/auth/auth_screen.dart';
+import 'package:talenta/screens/chat/chat_screen.dart';
 import 'package:talenta/screens/auth/login_screen.dart';
 import 'package:talenta/screens/auth/signup_screen.dart';
 import 'package:talenta/screens/events/events_screen.dart';
@@ -508,5 +509,40 @@ void main() {
     expect(find.text('Building modern Flutter skill apps.'), findsOneWidget);
     expect(find.text('Design Systems'), findsOneWidget);
     expect(find.text('Korean'), findsOneWidget);
+  });
+
+  testWidgets('opens local demo chat from an accepted request and sends reply', (
+    WidgetTester tester,
+  ) async {
+    final controller = await pumpTalenta(tester);
+
+    await tester.tap(navTab('Requests'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.textContaining('Accepted ('));
+    await tester.pumpAndSettle();
+
+    final chatBtn = find.descendant(
+      of: find.byType(RequestsScreen),
+      matching: find.text('Chat'),
+    );
+    await tester.tap(chatBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ChatScreen), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Write a message...'),
+      'Sounds awesome, see you soon!',
+    );
+    await tester.tap(find.byTooltip('Send message'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sounds awesome, see you soon!'), findsOneWidget);
+    expect(
+      controller.messagesWith('s3').any(
+        (m) => m.text == 'Sounds awesome, see you soon!',
+      ),
+      isTrue,
+    );
   });
 }

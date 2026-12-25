@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/auth_account.dart';
+import '../models/chat_message.dart';
 import '../models/showcase_comment.dart';
 import '../models/showcase_post.dart';
 import '../models/skill_request.dart';
@@ -24,6 +25,7 @@ class PersistedTalentaState {
     this.activeEmail,
     this.registeredAccounts = const [],
     this.skillRequests = const [],
+    this.chatMessages = const [],
   });
 
   final StudentProfile? currentUser;
@@ -39,6 +41,7 @@ class PersistedTalentaState {
   final String? activeEmail;
   final List<AuthAccount> registeredAccounts;
   final List<SkillRequest> skillRequests;
+  final List<ChatMessage> chatMessages;
 
   Map<String, dynamic> toJson() {
     return {
@@ -55,6 +58,7 @@ class PersistedTalentaState {
       'activeEmail': activeEmail,
       'registeredAccounts': registeredAccounts.map((a) => a.toJson()).toList(),
       'skillRequests': skillRequests.map((r) => r.toJson()).toList(),
+      'chatMessages': chatMessages.map((m) => m.toJson()).toList(),
     };
   }
 
@@ -101,6 +105,10 @@ class PersistedTalentaState {
       skillRequests: (json['skillRequests'] as List<dynamic>? ?? const [])
           .whereType<Map<String, dynamic>>()
           .map(SkillRequest.fromJson)
+          .toList(),
+      chatMessages: (json['chatMessages'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(ChatMessage.fromJson)
           .toList(),
     );
   }
