@@ -144,7 +144,7 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                                 ),
                               ),
                               Text(
-                                'Discover & celebrate campus talent',
+                                'Skill-sharing opportunities & requests',
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: scheme.onSurfaceVariant,
                                 ),
@@ -301,7 +301,7 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Discover campus skills, share your talent, and learn together.',
+                                'Post opportunities, connect with participants, and track every request.',
                                 style: theme.textTheme.bodySmall?.copyWith(
                                   color: Colors.white.withValues(alpha: 0.9),
                                   height: 1.4,
@@ -558,8 +558,8 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                       children: [
                         Text(
                           _selectedCategory == TalentCategory.all
-                              ? 'Latest Showcases'
-                              : '${_selectedCategory.label} Showcases',
+                              ? 'Latest Opportunities'
+                              : '${_selectedCategory.label} Opportunities',
                           style: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.2,
@@ -580,10 +580,10 @@ class _ShowcaseFeedScreenState extends State<ShowcaseFeedScreen> {
                   SliverToBoxAdapter(
                     child: EmptyStateView(
                       icon: Icons.search_off_rounded,
-                      title: 'No showcases match yet',
+                      title: 'No opportunities match yet',
                       message:
-                          'Try clearing your search filter or publish the first showcase in this category.',
-                      actionLabel: 'Post Talent',
+                          'Try clearing your search filter or post the first skill-sharing opportunity in this category.',
+                      actionLabel: 'Offer a Skill',
                       onAction: _openCreate,
                     ),
                   )

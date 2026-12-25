@@ -159,7 +159,7 @@ class TalentCard extends StatelessWidget {
                   ),
                   const Spacer(),
                   Text(
-                    '$showcasesCount showcases  ·  $followersCount followers',
+                    '$showcasesCount skills  ·  $followersCount followers',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                       fontWeight: FontWeight.w500,

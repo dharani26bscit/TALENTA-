@@ -78,7 +78,7 @@ class _NewRequestSheetState extends State<NewRequestSheet> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Ask a campus mentor for a skill swap, walkthrough, or collab session.',
+                'Send a structured request to a mentor to coordinate a skill exchange.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),

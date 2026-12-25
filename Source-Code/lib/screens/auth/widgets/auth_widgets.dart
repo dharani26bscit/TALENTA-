@@ -516,7 +516,7 @@ class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
               keyboardType: TextInputType.emailAddress,
               decoration: const InputDecoration(
                 labelText: 'Email',
-                hintText: 'you@campus.edu',
+                hintText: 'you@community.org',
                 prefixIcon: Icon(Icons.mail_outline_rounded),
               ),
               validator: (value) {
@@ -553,7 +553,7 @@ Future<void> showTermsDialog(BuildContext context) {
     builder: (dialogContext) => AlertDialog(
       title: const Text('Terms & Privacy'),
       content: const Text(
-        'Talenta stores your demo account, showcases, comments, and event registrations locally on this device using shared preferences. No data is sent to any external server.',
+        'Talenta stores your demo account, skill-sharing opportunities, requests, messages, and saved items locally on this device using shared preferences. No data is sent to any external server.',
       ),
       actions: [
         FilledButton(

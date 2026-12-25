@@ -116,7 +116,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return AuthBackdrop(
       title: 'Welcome back',
-      subtitle: 'Showcase your talent. Inspire campus.',
+      subtitle: 'Organize skill sharing. Connect & track every request.',
       child: Form(
         key: _formKey,
         child: Column(

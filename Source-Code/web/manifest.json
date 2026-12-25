@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#4F46E5",
     "theme_color": "#4F46E5",
-    "description": "Discover, showcase and celebrate campus talent.",
+    "description": "Organize skill-sharing opportunities, requests, and status updates.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

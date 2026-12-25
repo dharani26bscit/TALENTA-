@@ -44,7 +44,7 @@ class _EventsScreenState extends State<EventsScreen> {
 
     return Scaffold(
       appBar: widget.showBackButton
-          ? AppBar(title: const Text('Campus Events'))
+          ? AppBar(title: const Text('Community Events'))
           : null,
       body: SafeArea(
         child: Center(
@@ -59,7 +59,7 @@ class _EventsScreenState extends State<EventsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Campus Events',
+                          'Community Events',
                           style: theme.textTheme.headlineSmall?.copyWith(
                             fontWeight: FontWeight.w800,
                             letterSpacing: -0.6,
@@ -67,7 +67,7 @@ class _EventsScreenState extends State<EventsScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Competitions, jams & live showcases · $registeredCount registered',
+                          'Workshops, jams & skill sessions · $registeredCount registered',
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
@@ -107,7 +107,7 @@ class _EventsScreenState extends State<EventsScreen> {
                       icon: Icons.event_busy_outlined,
                       title: 'No joined events yet',
                       message:
-                          'Explore upcoming campus events and register with one tap to reserve your spot.',
+                          'Explore upcoming community sessions and register with one tap to reserve your spot.',
                       actionLabel: 'Browse All',
                       onAction: () =>
                           setState(() => _filter = _EventFilter.all),

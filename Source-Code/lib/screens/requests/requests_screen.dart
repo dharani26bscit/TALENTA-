@@ -209,7 +209,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
                       icon: Icons.mark_email_read_outlined,
                       title: 'No matching requests',
                       message: _statusFilter == null
-                          ? 'Start a skill swap by sending a request to any campus mentor.'
+                          ? 'Send a skill request to connect with a relevant participant.'
                           : 'There are no ${_statusFilter!.name} requests in this tab yet.',
                       actionLabel: 'New Request',
                       onAction: _openNewRequest,

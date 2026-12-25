@@ -40,7 +40,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Reset demo data?'),
         content: const Text(
-          'This restores the default student profile, showcases, comments, and event registrations.',
+          'This restores the default profile, skill opportunities, comments, requests, and event registrations.',
         ),
         actions: [
           TextButton(
@@ -69,7 +69,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Sign out?'),
         content: const Text(
-          'Your showcases, saved items, and registered events stay saved locally on this device.',
+          'Your skill offers, requests, saved items, and registered events stay saved locally on this device.',
         ),
         actions: [
           TextButton(
@@ -113,7 +113,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            'My Portfolio',
+                            'My Profile',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.headlineSmall?.copyWith(
@@ -652,10 +652,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           SliverToBoxAdapter(
             child: EmptyStateView(
               icon: Icons.rocket_launch_outlined,
-              title: 'Share your first talent',
+              title: 'Offer your first skill',
               message:
-                  'Publish a project, design, song, or artwork to build your campus portfolio.',
-              actionLabel: 'Post Talent',
+                  'Post a skill-sharing opportunity so community members can discover it and send requests.',
+              actionLabel: 'Offer a Skill',
               onAction: () {
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -707,9 +707,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           SliverToBoxAdapter(
             child: EmptyStateView(
               icon: Icons.bookmark_border_rounded,
-              title: 'No saved showcases yet',
+              title: 'No saved skills yet',
               message:
-                  'Bookmark projects that inspire you and they will appear here for quick access.',
+                  'Favorite skill-sharing opportunities to keep them handy here.',
             ),
           ),
         ];
@@ -761,7 +761,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon: Icons.event_outlined,
             title: 'No registered events',
             message:
-                'Join campus competitions, jams, or workshops from the Events tab.',
+                'Join community sessions, workshops, and meetups from the Events screen.',
           ),
         ),
       ];

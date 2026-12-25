@@ -19,7 +19,7 @@ class AuthAccount {
 
   factory AuthAccount.fromJson(Map<String, dynamic> json) {
     return AuthAccount(
-      name: json['name'] as String? ?? 'Student',
+      name: json['name'] as String? ?? 'Member',
       email: json['email'] as String? ?? '',
       password: json['password'] as String? ?? '',
     );

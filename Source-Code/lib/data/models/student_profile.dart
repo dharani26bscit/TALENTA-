@@ -94,7 +94,7 @@ class StudentProfile {
   factory StudentProfile.fromJson(Map<String, dynamic> json) {
     return StudentProfile(
       id: json['id'] as String? ?? 'me',
-      name: json['name'] as String? ?? 'Student',
+      name: json['name'] as String? ?? 'Member',
       headline: json['headline'] as String? ?? '',
       department: json['department'] as String? ?? '',
       year: json['year'] as String? ?? '',

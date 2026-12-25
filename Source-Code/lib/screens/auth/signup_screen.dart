@@ -132,7 +132,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
     return AuthBackdrop(
       title: 'Create your account',
-      subtitle: 'Join creators, builders & performers on campus.',
+      subtitle: 'Post, discover & coordinate skill sharing with your community.',
       child: Form(
         key: _formKey,
         child: Column(
@@ -178,7 +178,7 @@ class _SignupScreenState extends State<SignupScreen> {
               },
               decoration: const InputDecoration(
                 labelText: 'Email',
-                hintText: 'you@campus.edu',
+                hintText: 'you@community.org',
                 prefixIcon: Icon(Icons.mail_outline_rounded),
               ),
               validator: (value) {

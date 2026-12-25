@@ -207,7 +207,7 @@ class TalentProfileScreen extends StatelessWidget {
                           Row(
                             children: [
                               _StatPill(
-                                label: 'Showcases',
+                                label: 'Skills',
                                 value: '${posts.length}',
                               ),
                               const SizedBox(width: 12),
@@ -230,7 +230,7 @@ class TalentProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 22),
               Text(
-                'Published Showcases',
+                'Offered Skills',
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w800,
                 ),
@@ -239,8 +239,9 @@ class TalentProfileScreen extends StatelessWidget {
               if (posts.isEmpty)
                 const EmptyStateView(
                   icon: Icons.collections_outlined,
-                  title: 'No showcases yet',
-                  message: 'This student has not published a showcase yet.',
+                  title: 'No opportunities yet',
+                  message:
+                      'This participant has not posted any skill-sharing opportunities yet.',
                 )
               else
                 ...posts.map(

@@ -229,7 +229,7 @@ void main() {
 
     await tester.tap(navTab('Profile'));
     await tester.pumpAndSettle();
-    expect(find.text('My Portfolio'), findsOneWidget);
+    expect(find.text('My Profile'), findsOneWidget);
     expect(find.text('Dharani K'), findsOneWidget);
     expect(find.text('Skills Offered'), findsOneWidget);
     expect(find.text('Skills Learning'), findsOneWidget);
@@ -375,7 +375,7 @@ void main() {
     await tester.tap(navTab('Explore'));
     await tester.pumpAndSettle();
 
-    final skillCard = find.text('CampusPulse Design System 2.0').first;
+    final skillCard = find.text('Community UI Design System 2.0').first;
     await tester.scrollUntilVisible(
       skillCard,
       200,

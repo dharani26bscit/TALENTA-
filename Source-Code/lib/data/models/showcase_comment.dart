@@ -30,7 +30,7 @@ class ShowcaseComment {
     return ShowcaseComment(
       id: json['id'] as String? ?? '',
       postId: json['postId'] as String? ?? '',
-      authorName: json['authorName'] as String? ?? 'Student',
+      authorName: json['authorName'] as String? ?? 'Member',
       authorInitials: json['authorInitials'] as String? ?? 'ST',
       body: json['body'] as String? ?? '',
       createdAt:

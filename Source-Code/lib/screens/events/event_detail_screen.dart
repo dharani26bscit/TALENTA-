@@ -145,7 +145,7 @@ class EventDetailScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 8),
                             Text(
-                              '$registeredCount of ${event.capacity} students registered',
+                              '$registeredCount of ${event.capacity} members registered',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),

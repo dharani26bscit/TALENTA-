@@ -189,8 +189,8 @@ class _CreateShowcaseScreenState extends State<CreateShowcaseScreen> {
                   const SizedBox(height: 2),
                   Text(
                     _mode == _CreateMode.offer
-                        ? 'Share what you can teach and connect with campus learners'
-                        : 'Tell campus mentors what skill you want to learn next',
+                        ? 'Share what you can teach and connect with community learners'
+                        : 'Let community mentors know what skill you want to learn next',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -593,7 +593,7 @@ class _CreateShowcaseScreenState extends State<CreateShowcaseScreen> {
                         TextFormField(
                           controller: _linkController,
                           decoration: const InputDecoration(
-                            labelText: 'Portfolio / Demo Link (optional)',
+                            labelText: 'Resource / Demo Link (optional)',
                             hintText: 'github.com/username/project',
                             prefixIcon: Icon(Icons.link_rounded),
                           ),

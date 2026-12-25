@@ -19,7 +19,7 @@ class SeedData {
     department: 'B.Sc Information Technology',
     year: '3rd Year',
     bio:
-        'Crafting thoughtful Flutter experiences, exploring design systems, and collaborating with fellow campus creators on real student-led projects.',
+        'Organizing practical Flutter learning sessions, exploring UI systems, and coordinating peer-to-peer skill-sharing projects with community members.',
     skills: ['Flutter', 'UI/UX', 'Dart', 'Firebase', 'Prototyping'],
     learningSkills: [
       'Japanese',
@@ -42,7 +42,7 @@ class SeedData {
       department: 'Visual Communication',
       year: 'Final Year',
       bio:
-          'Turning messy campus problems into calm, accessible interfaces with Figma micro-interactions and bold editorial typography.',
+          'Helping community members turn messy workflows into calm, accessible interfaces with Figma micro-interactions and clear typography.',
       skills: ['Figma', 'Motion Design', 'Design Systems', 'User Research'],
       primaryCategory: TalentCategory.design,
       followersCount: 192,
@@ -56,7 +56,7 @@ class SeedData {
       department: 'Computer Science',
       year: '2nd Year',
       bio:
-          'Blending Carnatic melodies with warm synth chords. Performing live at acoustic evenings and producing background scores for student short films.',
+          'Blending Carnatic melodies with warm synth chords. Hosting acoustic learning jams and producing background scores for community short films.',
       skills: ['Songwriting', 'Ableton Live', 'Vocals', 'Acoustic Guitar'],
       primaryCategory: TalentCategory.music,
       followersCount: 318,
@@ -84,7 +84,7 @@ class SeedData {
       department: 'Media Studies',
       year: '2nd Year',
       bio:
-          'Chasing monsoon reflections, golden hour architecture, and candid campus moments on 35mm and digital mirrorless.',
+          'Chasing monsoon reflections, golden hour architecture, and candid community stories on 35mm and digital mirrorless.',
       skills: ['Lightroom', 'Street Photo', 'Portraits', 'Color Grading'],
       primaryCategory: TalentCategory.photography,
       followersCount: 274,
@@ -98,7 +98,7 @@ class SeedData {
       department: 'Data Science',
       year: 'Final Year',
       bio:
-          'Shipping lightweight edge AI models that help students with sign-language translation, study summarization, and campus accessibility.',
+          'Sharing lightweight edge AI workflows that help community members with sign-language translation, summarization, and accessibility.',
       skills: ['PyTorch', 'TensorFlow Lite', 'Python', 'FastAPI', 'OpenCV'],
       primaryCategory: TalentCategory.aiMl,
       followersCount: 229,
@@ -112,7 +112,7 @@ class SeedData {
       department: 'Fine Arts',
       year: '3rd Year',
       bio:
-          'Drawing expressive botanical worlds, zine covers, and vibrant campus murals inspired by South Indian folk motifs.',
+          'Drawing expressive botanical worlds, zine covers, and community murals inspired by South Indian folk motifs.',
       skills: ['Procreate', 'Acrylics', 'Character Art', 'Storyboarding'],
       primaryCategory: TalentCategory.art,
       followersCount: 205,
@@ -125,7 +125,7 @@ class SeedData {
       department: 'Commerce',
       year: 'Final Year',
       bio:
-          'Leading the campus contemporary dance crew and directing high-energy cultural fest finales across inter-college stages.',
+          'Leading contemporary movement workshops and coordinating group rehearsals for local cultural stage productions.',
       skills: ['Contemporary', 'Choreography', 'Lighting Cues', 'Acting'],
       primaryCategory: TalentCategory.performing,
       followersCount: 286,
@@ -139,7 +139,7 @@ class SeedData {
       department: 'English Literature',
       year: '3rd Year',
       bio:
-          'Helping students build confidence in conversational Tamil, Japanese, French, and crisp presentation storytelling through weekly peer circles.',
+          'Helping community members build confidence in conversational Tamil, Japanese, French, and crisp presentation storytelling through weekly peer circles.',
       skills: ['Japanese', 'French', 'Public Speaking', 'Translation'],
       primaryCategory: TalentCategory.languages,
       followersCount: 184,
@@ -163,11 +163,11 @@ class SeedData {
     StudentProfile(
       id: 's10',
       name: 'Shreya Patel',
-      headline: 'Campus Founder & Pitch Strategist',
+      headline: 'Community Founder & Pitch Strategist',
       department: 'Business Administration',
       year: '3rd Year',
       bio:
-          'Advising student startups on lean validation, pricing models, sponsorship decks, and practical personal finance fundamentals.',
+          'Advising early-stage community projects on lean validation, pricing models, sponsorship decks, and practical personal finance fundamentals.',
       skills: ['Pitch Decks', 'Marketing', 'Finance', 'Product Strategy'],
       primaryCategory: TalentCategory.business,
       followersCount: 215,
@@ -182,9 +182,9 @@ class SeedData {
       ShowcasePost(
         id: 'p1',
         authorId: 's1',
-        title: 'CampusPulse Design System 2.0',
+        title: 'Community UI Design System 2.0',
         description:
-            'A complete Material 3 component library designed for student clubs. Includes accessible color tokens, event poster templates, schedule cards, and interactive prototypes built in Figma over six weekends.',
+            'A complete Material 3 component library designed for community teams. Includes accessible color tokens, event poster templates, schedule cards, and interactive prototypes built in Figma.',
         category: TalentCategory.design,
         tags: ['Design System', 'Figma', 'Accessibility'],
         accentIndex: 3,
@@ -270,7 +270,7 @@ class SeedData {
         authorId: 's6',
         title: 'Botanical Folk Zine — Issue 04',
         description:
-            'A 24-page illustrated zine pairing campus flora sketches with short student poems. Printed on recycled paper for the annual Art Guild charity bazaar.',
+            'A 24-page illustrated zine pairing local flora sketches with short community poems. Printed on recycled paper for our neighborhood Art Guild meetup.',
         category: TalentCategory.art,
         tags: ['Illustration', 'Zine', 'Folk Art'],
         accentIndex: 5,
@@ -283,9 +283,9 @@ class SeedData {
         authorId: 's7',
         title: 'Echoes of Rhythm — Stage Finale',
         description:
-            'Choreography blueprint, synchronized lighting cues, and behind-the-scenes rehearsal breakdown from our first-place contemporary ensemble performance at Spectra Fest.',
+            'Choreography blueprint, synchronized lighting cues, and behind-the-scenes rehearsal breakdown from our community contemporary ensemble session.',
         category: TalentCategory.performing,
-        tags: ['Dance', 'Stage Production', 'Inter-College'],
+        tags: ['Dance', 'Stage Production', 'Workshop'],
         accentIndex: 7,
         createdAt: now.subtract(const Duration(days: 8)),
         likesCount: 95,
@@ -296,7 +296,7 @@ class SeedData {
         authorId: 's3',
         title: 'Cloud & Edge Tech Starter Kit',
         description:
-            'A hands-on cheat sheet and weekend lab covering REST APIs, container basics, MQTT sensors, and deploying student side-projects smoothly.',
+            'A hands-on cheat sheet and weekend lab covering REST APIs, container basics, MQTT sensors, and deploying community side-projects smoothly.',
         category: TalentCategory.technology,
         tags: ['Technology', 'Cloud', 'APIs'],
         accentIndex: 0,
@@ -324,7 +324,7 @@ class SeedData {
         authorId: 's9',
         title: '15-Minute Desk Mobility & Core Reset',
         description:
-            'Zero-equipment routine crafted for students spending long hours coding or studying. Relieves shoulder tightness and boosts afternoon energy.',
+            'Zero-equipment routine crafted for people spending long hours coding or working at a desk. Relieves shoulder tightness and boosts afternoon energy.',
         category: TalentCategory.fitness,
         tags: ['Fitness', 'Mobility', 'Wellness'],
         accentIndex: 6,
@@ -335,9 +335,9 @@ class SeedData {
       ShowcasePost(
         id: 'p12',
         authorId: 's10',
-        title: 'Zero-to-One Student Pitch Playbook',
+        title: 'Zero-to-One Project Pitch Playbook',
         description:
-            'Reusable 10-slide pitch deck template, market sizing framework, and sponsor outreach scripts refined across four inter-college startup finals.',
+            'Reusable 10-slide pitch deck template, market sizing framework, and sponsor outreach scripts refined across four community startup workshops.',
         category: TalentCategory.business,
         tags: ['Business', 'Startups', 'Pitching'],
         accentIndex: 2,
@@ -402,12 +402,12 @@ class SeedData {
       TalentEvent(
         id: 'e1',
         title: 'Talenta Buildathon 2027',
-        organizer: 'Developer Student Club',
+        organizer: 'Developer Community Club',
         category: TalentCategory.development,
         venue: 'Innovation Hub · Hall B',
         dateTime: now.add(const Duration(days: 4, hours: 10)),
         summary:
-            'A 24-hour sprint to prototype mobile or web tools that improve campus life. Teams of up to 4 builders with mentor checkpoints, midnight snacks, and live demo pitches.',
+            'A 24-hour sprint to prototype mobile or web tools that streamline community coordination. Teams of up to 4 builders with mentor checkpoints and live demo pitches.',
         prize: '₹40,000 + Cloud Credits',
         capacity: 120,
         registeredCount: 94,
@@ -421,7 +421,7 @@ class SeedData {
         venue: 'Open-Air Quadrangle',
         dateTime: now.add(const Duration(days: 7, hours: 17)),
         summary:
-            'Bring your guitar, keys, flute, or voice for an intimate sunset showcase. Original compositions and acoustic covers welcome — soundcheck opens an hour prior.',
+            'Bring your guitar, keys, flute, or voice for an intimate sunset skill-sharing session. Original compositions and acoustic covers welcome — soundcheck opens an hour prior.',
         prize: 'Studio Recording Session',
         capacity: 80,
         registeredCount: 58,
@@ -450,7 +450,7 @@ class SeedData {
         dateTime: now.add(const Duration(days: 13, hours: 9)),
         summary:
             'Redesign a real-world civic service flow in 6 hours. Critiqued by alumni product designers focusing on clarity, accessibility, and motion storytelling.',
-        prize: '₹15,000 + Portfolio Review',
+        prize: '₹15,000 + Design Review',
         capacity: 50,
         registeredCount: 36,
         accentIndex: 3,
