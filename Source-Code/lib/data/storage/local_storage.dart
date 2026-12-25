@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/auth_account.dart';
 import '../models/showcase_comment.dart';
 import '../models/showcase_post.dart';
 import '../models/student_profile.dart';
@@ -18,6 +19,9 @@ class PersistedTalentaState {
     this.registeredEventIds = const {},
     this.customComments = const [],
     this.themeMode = ThemeMode.system,
+    this.isAuthenticated = false,
+    this.activeEmail,
+    this.registeredAccounts = const [],
   });
 
   final StudentProfile? currentUser;
@@ -29,6 +33,9 @@ class PersistedTalentaState {
   final Set<String> registeredEventIds;
   final List<ShowcaseComment> customComments;
   final ThemeMode themeMode;
+  final bool isAuthenticated;
+  final String? activeEmail;
+  final List<AuthAccount> registeredAccounts;
 
   Map<String, dynamic> toJson() {
     return {
@@ -41,6 +48,9 @@ class PersistedTalentaState {
       'registeredEventIds': registeredEventIds.toList(),
       'customComments': customComments.map((c) => c.toJson()).toList(),
       'themeMode': themeMode.name,
+      'isAuthenticated': isAuthenticated,
+      'activeEmail': activeEmail,
+      'registeredAccounts': registeredAccounts.map((a) => a.toJson()).toList(),
     };
   }
 
@@ -77,6 +87,13 @@ class PersistedTalentaState {
           .map(ShowcaseComment.fromJson)
           .toList(),
       themeMode: _parseThemeMode(json['themeMode'] as String?),
+      isAuthenticated: json['isAuthenticated'] as bool? ?? false,
+      activeEmail: json['activeEmail'] as String?,
+      registeredAccounts:
+          (json['registeredAccounts'] as List<dynamic>? ?? const [])
+              .whereType<Map<String, dynamic>>()
+              .map(AuthAccount.fromJson)
+              .toList(),
     );
   }
 

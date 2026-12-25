@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../data/models/auth_account.dart';
 import '../data/models/showcase_comment.dart';
 import '../data/models/showcase_post.dart';
 import '../data/models/student_profile.dart';
@@ -13,6 +14,15 @@ class TalentaController extends ChangeNotifier {
     : _storage = storage ?? LocalStorage() {
     _resetToSeedInMemory();
   }
+
+  static const String demoEmail = 'demo@talenta.app';
+  static const String demoPassword = 'talenta123';
+
+  static const AuthAccount _demoAccount = AuthAccount(
+    name: 'Dharani K',
+    email: demoEmail,
+    password: demoPassword,
+  );
 
   final LocalStorage _storage;
 
@@ -30,12 +40,17 @@ class TalentaController extends ChangeNotifier {
   Set<String> _registeredEventIds = {};
   List<ShowcaseComment> _customComments = [];
   ThemeMode _themeMode = ThemeMode.system;
+  bool _isAuthenticated = false;
+  String? _activeEmail;
+  List<AuthAccount> _registeredAccounts = [];
 
   bool _isLoaded = false;
 
   bool get isLoaded => _isLoaded;
   StudentProfile get currentUser => _currentUser;
   ThemeMode get themeMode => _themeMode;
+  bool get isAuthenticated => _isAuthenticated;
+  String? get activeEmail => _activeEmail;
 
   void _resetToSeedInMemory() {
     _currentUser = SeedData.defaultCurrentUser;
@@ -51,6 +66,9 @@ class TalentaController extends ChangeNotifier {
     _registeredEventIds = {'e1'};
     _customComments = [];
     _themeMode = ThemeMode.system;
+    _isAuthenticated = false;
+    _activeEmail = null;
+    _registeredAccounts = [_demoAccount];
   }
 
   Future<void> initialize() async {
@@ -64,7 +82,9 @@ class TalentaController extends ChangeNotifier {
         snapshot.followedStudentIds.isNotEmpty ||
         snapshot.registeredEventIds.isNotEmpty ||
         snapshot.customComments.isNotEmpty ||
-        snapshot.themeMode != ThemeMode.system;
+        snapshot.themeMode != ThemeMode.system ||
+        snapshot.isAuthenticated ||
+        snapshot.registeredAccounts.isNotEmpty;
 
     if (hasSavedData) {
       _currentUser = snapshot.currentUser ?? SeedData.defaultCurrentUser;
@@ -76,6 +96,16 @@ class TalentaController extends ChangeNotifier {
       _registeredEventIds = Set<String>.from(snapshot.registeredEventIds);
       _customComments = List<ShowcaseComment>.from(snapshot.customComments);
       _themeMode = snapshot.themeMode;
+      _isAuthenticated = snapshot.isAuthenticated;
+      _activeEmail = snapshot.activeEmail;
+      _registeredAccounts = snapshot.registeredAccounts.isEmpty
+          ? [_demoAccount]
+          : List<AuthAccount>.from(snapshot.registeredAccounts);
+      if (!_registeredAccounts.any(
+        (a) => a.email.toLowerCase() == demoEmail,
+      )) {
+        _registeredAccounts.insert(0, _demoAccount);
+      }
     }
 
     _isLoaded = true;
@@ -94,8 +124,94 @@ class TalentaController extends ChangeNotifier {
         registeredEventIds: _registeredEventIds,
         customComments: _customComments,
         themeMode: _themeMode,
+        isAuthenticated: _isAuthenticated,
+        activeEmail: _activeEmail,
+        registeredAccounts: _registeredAccounts,
       ),
     );
+  }
+
+  // --- Demo Authentication ---
+
+  AuthResult login({
+    required String email,
+    required String password,
+    bool rememberMe = true,
+  }) {
+    final normalizedEmail = email.trim().toLowerCase();
+    final matched = _registeredAccounts.where(
+      (a) => a.email.toLowerCase() == normalizedEmail,
+    );
+
+    if (matched.isEmpty) {
+      return const AuthResult.error(
+        'No account found for that email. Try Sign Up or use the demo account.',
+      );
+    }
+
+    final account = matched.first;
+    if (account.password != password) {
+      return const AuthResult.error(
+        'Incorrect password. Please try again or tap Forgot Password?',
+      );
+    }
+
+    _isAuthenticated = true;
+    _activeEmail = account.email;
+    if (account.email.toLowerCase() != demoEmail &&
+        _currentUser.name != account.name) {
+      _currentUser = _currentUser.copyWith(name: account.name);
+    }
+    notifyListeners();
+    if (rememberMe) {
+      _persist();
+    }
+    return const AuthResult.ok();
+  }
+
+  AuthResult signUp({
+    required String name,
+    required String email,
+    required String password,
+  }) {
+    final trimmedName = name.trim();
+    final normalizedEmail = email.trim().toLowerCase();
+
+    final exists = _registeredAccounts.any(
+      (a) => a.email.toLowerCase() == normalizedEmail,
+    );
+    if (exists) {
+      return const AuthResult.error(
+        'An account with this email already exists. Try logging in instead.',
+      );
+    }
+
+    final account = AuthAccount(
+      name: trimmedName,
+      email: normalizedEmail,
+      password: password,
+    );
+    _registeredAccounts.add(account);
+    _currentUser = _currentUser.copyWith(name: trimmedName);
+    _isAuthenticated = true;
+    _activeEmail = account.email;
+    notifyListeners();
+    _persist();
+    return const AuthResult.ok();
+  }
+
+  void loginWithDemoAccount() {
+    _isAuthenticated = true;
+    _activeEmail = _demoAccount.email;
+    notifyListeners();
+    _persist();
+  }
+
+  void logout() {
+    _isAuthenticated = false;
+    _activeEmail = null;
+    notifyListeners();
+    _persist();
   }
 
   // --- Queries ---
@@ -321,8 +437,15 @@ class TalentaController extends ChangeNotifier {
   }
 
   Future<void> resetDemoData() async {
+    final keepSignedIn = _isAuthenticated;
+    final keepEmail = _activeEmail;
     _resetToSeedInMemory();
+    _isAuthenticated = keepSignedIn;
+    _activeEmail = keepEmail;
     await _storage.clear();
+    if (_isAuthenticated) {
+      await _persist();
+    }
     notifyListeners();
   }
 }

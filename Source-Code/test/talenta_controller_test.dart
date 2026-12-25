@@ -53,9 +53,65 @@ void main() {
     expect(controller.allPosts.any((p) => p.id == created.id), isFalse);
   });
 
+  test('supports demo login, signup, duplicate check, and logout', () async {
+    final prefs = await SharedPreferences.getInstance();
+    final controller = TalentaController(storage: LocalStorage(prefs: prefs));
+    await controller.initialize();
+
+    expect(controller.isAuthenticated, isFalse);
+
+    final badPassword = controller.login(
+      email: TalentaController.demoEmail,
+      password: 'wrongpassword',
+    );
+    expect(badPassword.success, isFalse);
+    expect(controller.isAuthenticated, isFalse);
+
+    final goodDemo = controller.login(
+      email: TalentaController.demoEmail,
+      password: TalentaController.demoPassword,
+    );
+    expect(goodDemo.success, isTrue);
+    expect(controller.isAuthenticated, isTrue);
+
+    controller.logout();
+    expect(controller.isAuthenticated, isFalse);
+
+    final dup = controller.signUp(
+      name: 'Duplicate',
+      email: TalentaController.demoEmail,
+      password: 'password123',
+    );
+    expect(dup.success, isFalse);
+
+    final created = controller.signUp(
+      name: 'Priya Sharma',
+      email: 'priya@campus.edu',
+      password: 'password123',
+    );
+    expect(created.success, isTrue);
+    expect(controller.isAuthenticated, isTrue);
+    expect(controller.currentUser.name, 'Priya Sharma');
+
+    await Future<void>.delayed(Duration.zero);
+    final reloaded = TalentaController(storage: LocalStorage(prefs: prefs));
+    await reloaded.initialize();
+    expect(reloaded.isAuthenticated, isTrue);
+
+    reloaded.logout();
+    expect(reloaded.isAuthenticated, isFalse);
+    final relogin = reloaded.login(
+      email: 'priya@campus.edu',
+      password: 'password123',
+    );
+    expect(relogin.success, isTrue);
+  });
+
   test('persists user changes, event registration, and theme mode', () async {
     final prefs = await SharedPreferences.getInstance();
-    final firstController = TalentaController(storage: LocalStorage(prefs: prefs));
+    final firstController = TalentaController(
+      storage: LocalStorage(prefs: prefs),
+    );
     await firstController.initialize();
 
     firstController.toggleFollow('s2');

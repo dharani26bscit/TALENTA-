@@ -61,6 +61,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _confirmLogout(TalentaController controller) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Sign out?'),
+        content: const Text(
+          'Your showcases, saved items, and registered events stay saved locally on this device.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Sign out'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      controller.logout();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = TalentaScope.of(context);
@@ -97,6 +122,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           onPressed: _openEditProfile,
                           icon: const Icon(Icons.edit_outlined),
                         ),
+                        IconButton(
+                          tooltip: 'Sign out',
+                          onPressed: () => _confirmLogout(controller),
+                          icon: const Icon(Icons.logout_rounded),
+                        ),
                         PopupMenuButton<String>(
                           tooltip: 'Settings',
                           icon: const Icon(Icons.more_vert_rounded),
@@ -110,6 +140,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 controller.setThemeMode(ThemeMode.dark);
                               case 'reset':
                                 _confirmReset(controller);
+                              case 'logout':
+                                _confirmLogout(controller);
                             }
                           },
                           itemBuilder: (_) => [
@@ -129,6 +161,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             const PopupMenuItem(
                               value: 'reset',
                               child: Text('Reset demo data'),
+                            ),
+                            const PopupMenuItem(
+                              value: 'logout',
+                              child: Text('Sign out'),
                             ),
                           ],
                         ),
